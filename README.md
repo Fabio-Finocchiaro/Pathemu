@@ -15,3 +15,8 @@ Font da Google Fonts: serve connessione.
 Settings → Pages → Branch `main` / root → Save.
 
 Riferimento Figma: file XEX6OINDVXEmK7HKSzGUjd, pagina "Desin UI 2".
+
+## Schermate incluse
+Accesso (login, registrazione, password dimenticata), mappa con filtri e ricerca (con "+" per aggiungere un luogo e popup indirizzo non registrato),
+scheda evento e azioni (modifica, copia, condividi, segnala, blocca, elimina, scadenza), preferiti per gruppo, gruppi (pubblico/privato, accesso a tempo),
+community (bacheca, chi può pubblicare, moderazione, richiesta di eliminazione), admin e ruoli, profilo con ranking privato, impostazioni.

@@ -50,22 +50,25 @@ const CATS={movida:{n:'Movida',c:'#8b5cf6'},popup:{n:'Pop-up',c:'#ec4899'},esplo
 const S={
   events:[
     {id:1,t:'Serata live al Molo',cat:'movida',x:254,y:250,addr:'Via del Molo, 4, Lineri',km:'0,9',by:'marta_r',link:''},
-    {id:2,t:'Trattoria da Nino',cat:'food',x:80,y:414,addr:'Via Galermo, 21, Lineri',km:'0,6',by:'dragos_m',link:''},
+    {id:2,t:'Trattoria da Nino',cat:'food',x:80,y:414,addr:'Via Galermo, 21, Lineri',km:'0,6',by:'dragos',link:''},
     {id:3,t:'WUP studio',cat:'lavoro',x:172,y:458,addr:'Via Rosina Anselmi, 90, Lineri, 95045 Misterbianco CT',km:'1,2',by:'fnc_fabio',link:'instagram.com/wup.studio'},
-    {id:4,t:'Mercatino vintage',cat:'popup',x:260,y:582,addr:'Piazza Mazzini, Lineri',km:'1,4',by:'massi_p',link:'instagram.com/mercatino.vintage'},
+    {id:4,t:'Mercatino vintage',cat:'popup',x:260,y:582,addr:'Piazza Mazzini, Lineri',km:'1,4',by:'max_fin',link:'instagram.com/mercatino.vintage'},
     {id:5,t:'Belvedere di Lineri',cat:'esplora',x:108,y:652,addr:'Strada Panoramica, Lineri',km:'1,8',by:'marta_r',link:''},
-    {id:6,t:'Dj set in piazza',cat:'movida',x:208,y:722,addr:'Piazza Pertini, Lineri',km:'2,1',by:'dragos_m',link:''},
-    {id:7,t:'Aperitivo sul porto',cat:'food',x:284,y:384,addr:'Lungomare, 12, Lineri',km:'0,8',by:'massi_p',link:''}],
-  favs:new Set([3]), filter:'all', filters:[{id:'f1',name:'Serata',cats:['movida','food']}],
+    {id:6,t:'Dj set in piazza',cat:'movida',x:208,y:722,addr:'Piazza Pertini, Lineri',km:'2,1',by:'dragos',link:''},
+    {id:7,t:'Aperitivo sul porto',cat:'food',x:284,y:384,addr:'Lungomare, 12, Lineri',km:'0,8',by:'max_fin',link:''}],
+  favs:new Set([3,4,7,1]),favScope:'group',favCat:'all', filter:'all', filters:[{id:'f1',name:'Serata',cats:['movida','food']}],
   groups:[
     {id:'g1',name:'Mappa di fnc_fabio',icon:'map',col:['#ffb547','#ff7a2f'],personal:true,tappe:18,admin:true},
-    {id:'g2',name:'WUP',icon:'users',col:['#ff8a4c','#ee5410'],tappe:12,members:['fnc_fabio','massi_p','dragos_m'],code:'FZP3MB',admin:true,vis:'priv'},
-    {id:'g3',name:'Weekend a Siracusa',icon:'heart',col:['#3bb8e8','#3b82f6'],tappe:6,until:'2026-11-20',vis:'priv',members:['marta_r','fnc_fabio']}],
+    {id:'g2',name:'WUP',icon:'users',col:['#ff8a4c','#ee5410'],tappe:12,members:['fnc_fabio','max_fin','dragos'],code:'FZP3MB',admin:true,vis:'priv',admins:{max_fin:'12 nov'}},
+    {id:'g3',name:'Weekend a Siracusa',icon:'heart',col:['#3bb8e8','#3b82f6'],tappe:6,until:'2026-11-20',vis:'priv',members:['marta_r','fnc_fabio']},
+    {id:'g4',name:'Lineri Eventi',icon:'users',col:['#8b5cf6','#6d3ee0'],type:'community',vis:'pub',tappe:4,count:128,members:['fnc_fabio','max_fin','marta_r','dragos','giulia.s'],code:'LNR2K9',admin:true,who:'admins',pin:'Sabato mercatino in piazza: ritrovo alle 18:00.',admins:{max_fin:'12 nov'}}],
   group:'g2', blocked:[], notif:false, geo:false, lang:'it', nid:8, shown:false
 };
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const phone=$('#phone');phone.addEventListener('scroll',()=>{phone.scrollTop=0;phone.scrollLeft=0});
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const OTHERFAVS=[{t:'Pasta fresca da Rosa',cat:'food',addr:'Via Etnea, 18, Catania',km:'4,2',g:'Weekend a Siracusa'},{t:'Concerto al tramonto',cat:'movida',addr:'Ortigia, Siracusa',km:'62',g:'Weekend a Siracusa'}];
+const PLACES=[{n:'Piazza Duomo',c:'Catania',km:'3,4'},{n:'Piazza Stesicoro',c:'Catania',km:'4,1'},{n:'Piazza Pertini',c:'Misterbianco',km:'1,8'},{n:'Lungomare Ognina',c:'Catania',km:'5,6'},{n:'Via Etnea',c:'Catania',km:'3,9'}];
 const ev=id=>S.events.find(e=>e.id==id);
 const grp=id=>S.groups.find(g=>g.id===(id||S.group));
 const pad=n=>String(n).padStart(2,'0');
@@ -95,19 +98,19 @@ event:p=>{const e=ev(p.id),c=CATS[e.cat];return{modal:false,handle:true,
   <div class="row g8 wrap"><span class="pill">${ic('users',14)}${grp().personal?'Mappa personale':'Gruppo '+esc(grp().name)}</span><span class="pill">${ic('user',14)}da ${esc(e.by)}</span>${e.deadline?`<span class="pill">${ic('clock',14)}fino al ${fmtD(e.deadline)}</span>`:''}</div>
   ${btn('pri full','GO','navigate','soon','data-m="Navigazione"')}`}},
 edit:p=>{const e=ev(p.id);return{init:el=>el._dl=e.deadline||null,html:head('Modifica evento')+
-  `<div class="addrbox"><span class="t">${ic('pin',20)}</span><div><small>INDIRIZZO</small><p>${esc(e.addr)}</p></div></div>`+
+  (grp().admin&&e.by!=='fnc_fabio'?`<div class="modbar"><b>Modifichi come moderatore</b><small>Evento pubblicato da ${esc(e.by)}</small></div>`:'')+`<div class="addrbox"><span class="t">${ic('pin',20)}</span><div><small>INDIRIZZO</small><p>${esc(e.addr)}</p></div></div>`+
   field('Titolo','title',e.t)+catChips([e.cat])+
   `<div class="row g8 wrap"><button class="achip ${e.note?'set':''}" data-act="fold" data-k="note">${ic('note',15)}<span>Aggiungi note</span></button>${dlChip(e.deadline)}</div>`+
   fold('note',field('Note','note',e.note,'Orari, consigli, cosa portare…',null,true),!!e.note)+
   field('Link Instagram / Sito (opzionale)','link',e.link,'https://','link')+
   `<div class="row g10">${btn('ghost','Annulla',null,'close')}${btn('pri grow1','Salva modifiche','check','saveEdit')}</div>`}},
-add:()=>({init:el=>el._dl=null,html:head('Aggiungi evento')+field('Titolo','title','','Mercatino vintage')+catChips(['popup'])+
-  `<div>${field('Indirizzo','addr','','Cerca via, piazza, città…','search')}<p class="hint" style="margin-top:8px">${ic('info',14)}L’indirizzo verrà convertito in coordinate tramite Mapbox.</p></div>
+add:(p={})=>({init:el=>el._dl=null,html:head('Aggiungi evento')+field('Titolo','title',p.t||'','Mercatino vintage')+catChips(['popup'])+
+  `<div>${field('Indirizzo','addr',p.addr||'','Cerca via, piazza, città…','search')}<p class="hint" style="margin-top:8px">${ic('info',14)}L’indirizzo verrà convertito in coordinate tramite Mapbox.</p></div>
   <div class="row g8 wrap"><button class="achip" data-act="fold" data-k="note">${ic('note',15)}<span>Aggiungi note</span></button><button class="achip" data-act="fold" data-k="link">${ic('link',15)}<span>Aggiungi link</span></button>${dlChip(null)}</div>`+
   fold('note',field('Note','note','','Orari, consigli, cosa portare…',null,true))+fold('link',field('Link Instagram / Sito','link','','https://','link'))+
   btn('pri full','Crea evento','plus','create')}),
 copy:p=>{const e=ev(p.id);return{nopad:true,html:`<div class="chead grab"><div class="row between"><small>COPIA EVENTO</small><button class="xbtn" data-act="close" aria-label="Chiudi">${ic('close')}</button></div><h1>${esc(e.t)}</h1><p>${esc(e.addr)}</p><div class="note">${ic('info',16)}<span>Nasce una copia indipendente: modifiche e scadenze restano separate.</span></div></div>
-  <div class="cbody"><div class="lbl" style="margin:0 0 2px">DOVE LO COPIAMO?</div>${S.groups.filter(g=>g.id!==S.group).map((g,i)=>`<button class="opt ${i?'':'on'}" data-act="opt" data-id="${g.id}">${gicon(g,'sm')}<span class="tx"><b>${esc(g.name)}</b>${g.personal?badge('MAPPA PERSONALE','per'):badge('GRUPPO · '+(g.members?.length||1)+' MEMBRI','neu')}</span><span class="radio">${ic('check',14)}</span></button>`).join('')||'<p class="lead">Non hai altri gruppi in cui copiarlo.</p>'}<div style="height:4px"></div>${btn('pri full','Copia qui','copy','copyHere')}</div>`}},
+  <div class="cbody"><div class="lbl" style="margin:0 0 2px">DOVE LO COPIAMO?</div>${S.groups.filter(g=>g.id!==S.group).map((g,i)=>`<button class="opt ${i?'':'on'}" data-act="opt" data-id="${g.id}">${gicon(g,'sm')}<span class="tx"><b>${esc(g.name)}</b>${g.personal?badge('MAPPA PERSONALE','per'):badge((g.type==='community'?'COMMUNITY · ':'GRUPPO · ')+(g.count||g.members?.length||1)+' MEMBRI','neu')}</span><span class="radio">${ic('check',14)}</span></button>`).join('')||'<p class="lead">Non hai altri gruppi in cui copiarlo.</p>'}<div style="height:4px"></div>${btn('pri full','Copia qui','copy','copyHere')}</div>`}},
 share:p=>{const e=ev(p.id);return{html:head('Condividi evento')+
   `<div class="addrbox"><span class="t">${ic('pin',20)}</span><div><p>${esc(e.t)}</p><span class="lead" style="font-size:12px">${esc(e.addr.split(',').slice(0,3).join(','))}</span></div></div>
   <div class="lbl" style="margin:0">CONDIVIDI CON</div>
@@ -126,28 +129,34 @@ groupDetail:p=>{const g=grp(p.gid);return{html:`<div class="shead grab"><div cla
   ${g.personal?'':`<div class="row g8 wrap"><span class="pill">${ic(g.vis==='pub'?'globe':'lock',14)}${g.vis==='pub'?'Pubblico':'Privato'}</span>${g.until?`<span class="pill">${ic('clock',14)}Accessi fino al ${fmtD(g.until)}</span>`:''}</div>`}
   ${g.code?`<div class="codebox"><small>CODICE INVITO</small><div class="row between"><b class="code">${g.code}</b><button class="btn dark sm" data-act="copyCode">${ic('copy',16)}Copia</button></div><div class="linkrow">${ic('link',14)}<span>map-a.vercel.app/join?code=<span class="c2">${g.code}</span></span></div><p>${g.vis==='pub'?'Il gruppo è pubblico: chiunque può unirsi con questo codice o dal link.':'Chi usa questo codice entra solo dopo la tua approvazione.'}</p><button class="btn ghost sm" data-act="regen">${ic('refresh',16)}Rigenera codice</button></div>
   ${g.vis==='pub'?'':`<div class="lbl" style="margin:0"><span>RICHIESTE IN ATTESA</span><span>0</span></div><div class="softrow">${ic('check',16)}Nessuna richiesta in attesa.</div>`}`:''}
-  <div class="lbl" style="margin:0"><span>MEMBRI</span><span>${(g.members||['fnc_fabio']).length}</span></div>
-  <div style="display:grid;gap:10px">${(g.members||['fnc_fabio']).map(m=>`<div class="member">${avatar(m)}${esc(m)}${m==='fnc_fabio'&&g.admin?`<span class="badge per">Admin</span>`:''}</div>`).join('')}</div>
+  <div class="lbl" style="margin:0"><span>MEMBRI</span><span>${g.count||(g.members||['fnc_fabio']).length}</span></div>
+  <div style="display:grid;gap:10px">${(g.members||['fnc_fabio']).map(m=>`<div class="member">${avatar(m)}${esc(m)}${m==='fnc_fabio'&&g.admin||g.admins?.[m]?`<span class="badge per">Admin</span>`:''}</div>`).join('')}</div>
+  ${g.admin&&!g.personal?`<div style="display:grid;gap:10px">${g.type==='community'?btn('pri full','Gestisci community','settings','page','data-p="community" data-gid="'+g.id+'"'):''}${btn('ghost full','Admin e ruoli','crown','page','data-p="roles" data-gid="'+g.id+'"')}</div>`:''}
   ${g.personal?'':btn('danger full',g.admin?'Elimina gruppo':'Esci dal gruppo',g.admin?'trash':'logout','open','data-s="delGroup"')}`}},
 delGroup:p=>{const g=grp(p.gid);return confirmDef({icon:g.admin?'trash':'logout',title:g.admin?'Eliminare il gruppo?':'Uscire dal gruppo?',body:`“${esc(g.name)}” e le sue tappe non saranno più sulla tua mappa.`,cta:g.admin?'Elimina gruppo':'Esci',ok(){S.groups=S.groups.filter(x=>x!==g);if(S.group===g.id)S.group='g1';closeAll();updateSw();refreshPages();toast(g.admin?'Gruppo eliminato':'Sei uscito dal gruppo')}})},
 join:()=>({html:head('Unisciti a un gruppo')+`<p class="lead">Inserisci il codice di 6 caratteri che ti ha condiviso l’admin del gruppo.</p><div class="codein">${'<input class="code-in" maxlength="1" autocomplete="off" aria-label="Carattere del codice">'.repeat(6)}</div><p class="hint">${ic('info',14)}Puoi anche aprire direttamente il link di invito.</p>`+btn('pri full','Unisciti','users','join')}),
 newGroup:()=>({init:el=>{el._type='amici';el._vis='priv';el._until=null},html:head('Nuovo gruppo')+`<div class="field"><span>Icona del gruppo</span><div class="picks">${[['users','#ff6a1f'],['heart','#ec4899'],['food','#f5a524'],['esplora','#10b3a3'],['movida','#8b5cf6']].map(([i,c],n)=>`<button class="gpick ${n?'':'on'}" data-act="gpick" data-i="${i}" data-c="${c}" style="--c:${c}" aria-label="Icona ${i}">${ic(i,20)}</button>`).join('')}</div></div>`+
   field('Nome del gruppo','name','','Es. Amici di Roma, Famiglia…')+field('Descrizione (facoltativa)','desc','','Descrivi il gruppo…',null,true)+
-  `<div class="field"><span>Tipo di gruppo</span><div class="tcards"><button class="opt on" data-act="gtype" data-t="amici">${ic('users',20)}<b>Amici</b><small>Tutti possono creare e gestire le tappe.</small><span class="radio">${ic('check',14)}</span></button><button class="opt" data-act="gtype" data-t="community">${ic('globe',20)}<b>Community</b><small>Ideale per gruppi pubblici o strutture.</small><span class="radio">${ic('check',14)}</span></button></div></div>
-  <div class="field"><span>Visibilità</span><div class="seg vis"><button data-act="vis" data-v="priv">${ic('lock',15)}Privato</button><button data-act="vis" data-v="pub">${ic('globe',15)}Pubblico</button></div><p class="hint" data-vishint style="margin-top:2px">${ic('lock',14)}Solo chi ha il codice invito può entrare, dopo la tua approvazione.</p></div>
-  <div class="togrow"><span class="xbtn" style="background:var(--white)">${ic('clock')}</span><div class="tx"><b>Accesso a tempo</b><small>Utile per hotel e B&amp;B: i membri escono a scadenza</small></div><button class="switch" data-act="switch" aria-label="Accesso a tempo" aria-pressed="false"></button></div>`+
+  `<div class="field"><span>Tipo di gruppo</span><div class="tcards"><button class="opt on" data-act="gtype" data-t="amici">${ic('users',20)}<b>Amici</b><small>Tutti possono creare e gestire le tappe.</small><span class="radio">${ic('check',14)}</span></button><button class="opt" data-act="gtype" data-t="community">${ic('globe',20)}<b>Community</b><small>Pubblica. Per strutture, locali ed eventi.</small><span class="radio">${ic('check',14)}</span></button></div></div>
+  <div class="field"><span>Visibilità</span><div class="seg vis"><button data-act="vis" data-v="priv">${ic('lock',15)}Privato</button><button data-act="vis" data-v="pub">${ic('globe',15)}Pubblico</button></div><p class="hint" data-vishint style="margin-top:2px">${ic('lock',14)}Solo chi ha il codice invito può entrare, dopo la tua approvazione.</p></div>`+
+  fold('who',`<div class="field"><span>Chi può pubblicare</span><div class="opts2"><button class="opt on" data-act="opt" data-w="admins"><span class="tx"><b>Solo admin</b><small>Bacheca ufficiale: pubblicano solo gli admin.</small></span><span class="radio">${ic('check',14)}</span></button><button class="opt" data-act="opt" data-w="all"><span class="tx"><b>Tutti i membri</b><small>Bacheca aperta: ognuno aggiunge le sue tappe.</small></span><span class="radio">${ic('check',14)}</span></button></div></div>`)+
+  `<div class="togrow"><span class="xbtn" style="background:var(--white)">${ic('clock')}</span><div class="tx"><b>Accesso a tempo</b><small>Utile per hotel e B&amp;B: i membri escono a scadenza</small></div><button class="switch" data-act="switch" aria-label="Accesso a tempo" aria-pressed="false"></button></div>`+
   fold('until',`<div class="field"><span>Quando scade l’accesso?</span><div class="chips">${[['wk','Fine settimana'],['7','Tra 1 settimana'],['14','Tra 2 settimane']].map(([d,l])=>`<button class="chip uchip" data-act="untilQuick" data-d="${d}" style="--c:var(--or)">${l}</button>`).join('')}<button class="chip uchip" data-act="untilCustom" style="--c:var(--or)">${ic('calendar',15)}<span>Scegli data</span></button></div></div><p class="hint" data-untilsum>${ic('info',14)}Scegli quando scade l’accesso dei membri.</p>`)+
   `<div class="stick">`+btn('pri full','Crea gruppo','plus','newGroupOk')+`</div>`}),
+delCommunity:p=>({html:`<h2>Eliminare la community?</h2><p class="lead">Una community non si elimina subito: invia la richiesta e il team la valuta.</p>`+field('Motivo della richiesta','reason','','Es. l’evento è terminato…',null,true)+`<div style="display:grid;gap:10px">${btn('pri full','Invia richiesta',null,'sendDelReq')}${btn('cream full','Annulla',null,'close')}</div>`}),
+delReview:()=>({html:`<div class="cf"><span class="cftile ok">${ic('clock',28)}</span><h2>Richiesta in valutazione</h2><p>La community resta attiva finché il team Pathemu non risponde. Riceverai una notifica.</p></div>${btn('pri full','Ho capito',null,'close')}`}),
+modList:()=>({html:head('Moderazione eventi')+`<p class="lead">Come admin puoi modificare gli eventi di tutti.</p><div class="reslist">${S.events.filter(visibleAny).map(e=>`<button class="res" data-act="modEdit" data-id="${e.id}" style="--c:${CATS[e.cat].c}"><span class="t">${ic(e.cat,20)}</span><span><b>${esc(e.t)}</b><small>da ${esc(e.by)} · ${esc(e.addr.split(',').slice(0,2).join(','))}</small></span></button>`).join('')}</div>`}),
+unknownPlace:()=>({center:true,html:`<h2>Luogo non registrato</h2><p class="lead">Non è ancora su Pathemu. Scrivi l’indirizzo e aggiungilo come nuova tappa.</p>`+field('Indirizzo','addr','','Via, numero civico, città…')+`<div style="display:grid;gap:10px">${btn('pri full','Continua',null,'placeNext')}${btn('cream full','Annulla',null,'close')}</div>`}),
 forgot:()=>({html:head('Password dimenticata?')+`<p class="lead">Inserisci l’email del tuo account: ti mandiamo un link per scegliere una nuova password.</p>`+field('Email','mail','','nome@email.com','mail')+btn('pri full','Invia link di reset','mail','sendReset')}),
 delAccount:()=>confirmDef({icon:'trash',title:'Eliminare l’account?',body:'Il tuo account e tutti i dati associati verranno eliminati in modo permanente.',cta:'Elimina account',ok(){closeAll();A.logout()}}),
-search:()=>({html:head('Cerca')+`<div class="inp">${ic('search')}<input data-search placeholder="Cerca eventi, luoghi…" autocomplete="off"></div><div class="reslist"></div>`,init:el=>drawResults(el,'')})
+search:()=>({html:head('Cerca')+`<div class="inp">${ic('search')}<input data-search placeholder="Cerca eventi, luoghi…" autocomplete="off"></div><div class="reslist"></div><button class="dashed" data-act="open" data-s="unknownPlace">Non lo trovi? Scrivi l’indirizzo</button>`,init:el=>drawResults(el,'')})
 };
 
 /* ---------- motore schede ---------- */
 const stack=[];let SC=1;
 function openSheet(name,p={}){
   const def=SHEETS[name](p),el=document.createElement('section');
-  el.className='sheet fresh';el._p=p;el._name=name;el._modal=def.modal!==false;el._ok=def.ok;
+  el.className='sheet fresh'+(def.center?' center':'');el._p=p;el._name=name;el._modal=def.modal!==false;el._ok=def.ok;
   el.innerHTML=(def.handle?'<div class="handle grab"><i></i></div>':'')+`<div class="sbody ${def.nopad?'nopad':''}">${def.html}</div>`+(def.extra||'');
   stack.at(-1)?.classList.add('under');
   $('#sheets').append(el);stack.push(el);def.init?.(el);
@@ -188,10 +197,10 @@ const pstack=[];
 const PAGES={
 groups:()=>`<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>I miei gruppi</h1><p>Gestisci le mappe condivise</p></div></header>
   <div class="pscroll">
-  <div class="card ucard">${avatar('fnc_fabio')}<div class="tx"><b>fnc_fabio</b><small>Il tuo profilo</small></div><button class="mini" data-act="page" data-p="settings">${ic('settings',15)}Impostazioni</button><button class="mini red" data-act="logout" aria-label="Esci">${ic('logout',16)}</button></div>
+  <div class="card ucard"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="page" data-p="profile" aria-label="Apri il tuo profilo">${avatar('fnc_fabio')}<div class="tx"><b>fnc_fabio</b><small>Il tuo profilo</small></div></button><button class="mini" data-act="page" data-p="settings">${ic('settings',15)}Impostazioni</button><button class="mini red" data-act="logout" aria-label="Esci">${ic('logout',16)}</button></div>
   <button class="card gcard" data-act="page" data-p="favs"><span class="gicon" style="background:var(--tint);color:var(--or)">${ic('heart',24)}</span><span class="gtx"><b>Preferiti</b><small>${S.favs.size} ${S.favs.size===1?'evento salvato':'eventi salvati'}</small></span>${ic('chevR',20)}</button>
   <div class="lbl">LE TUE MAPPE</div>
-  ${S.groups.map(g=>{const on=g.id===S.group;return `<button class="card gcard ${on?'on':''}" data-act="group" data-id="${g.id}">${gicon(g)}<span class="gtx"><b>${esc(g.name)}${g.admin?`<i class="crown">${ic('crown',14)}</i>`:''}</b><span class="row g8 wrap">${on?badge('ATTIVO','ok'):g.personal?badge('PERSONALE','per'):''}${g.personal?'':badge(g.vis==='pub'?'PUBBLICO':'PRIVATO','neu')}${g.until?badge('FINO AL '+fmtD(g.until).toUpperCase(),'neu'):''}<small>${g.tappe} tappe${g.members?' · '+g.members.length+' membri':''}</small></span>${on&&g.code?`<span class="row g8 codeline">${ic('link',13)}<em>${g.code}</em><span class="avs">${g.members.map(m=>avatar(m,'s')).join('')}</span></span>`:''}</span>${ic('chevR',20)}</button>`}).join('')}
+  ${S.groups.map(g=>{const on=g.id===S.group;return `<button class="card gcard ${on?'on':''}" data-act="group" data-id="${g.id}">${gicon(g)}<span class="gtx"><b>${esc(g.name)}${g.admin?`<i class="crown">${ic('crown',14)}</i>`:''}</b><span class="row g8 wrap">${on?badge('ATTIVO','ok'):g.personal?badge('PERSONALE','per'):''}${g.personal?'':badge(g.vis==='pub'?'PUBBLICO':'PRIVATO','neu')}${g.until?badge('FINO AL '+fmtD(g.until).toUpperCase(),'neu'):''}<small>${g.tappe} tappe${g.members?' · '+(g.count||g.members.length)+' membri':''}</small></span>${on&&g.code?`<span class="row g8 codeline">${ic('link',13)}<em>${g.code}</em><span class="avs">${g.members.slice(0,5).map(m=>avatar(m,'s')).join('')}</span></span>`:''}</span>${ic('chevR',20)}</button>`}).join('')}
   <button class="dashed" data-act="open" data-s="join">${ic('plus')}Unisciti a un gruppo esistente</button>
   </div><button class="fab pagefab" data-act="open" data-s="newGroup" aria-label="Crea gruppo">${ic('plus',28)}</button>`,
 settings:()=>{const perm=(k,icon,t,d,w,cta)=>`<div class="card scard"><span class="t">${ic(icon,20)}</span><div class="tx"><h2>${t}${S[k]?badge('ATTIVO','ok'):badge('NEGATO','no')}</h2><p>${d}</p>${S[k]?'':`<div class="warn">${ic('info',15)}<span>${w}</span></div><button class="btn sec sm" data-act="perm" data-k="${k}">${ic(icon,16)}${cta}</button>`}</div></div>`;
@@ -205,17 +214,42 @@ settings:()=>{const perm=(k,icon,t,d,w,cta)=>`<div class="card scard"><span clas
   <div class="card scard"><span class="t" style="background:#efe9ff;color:#8b5cf6">${ic('ban',20)}</span><div class="tx"><h2>Utenti bloccati</h2><p>${S.blocked.length?`Hai bloccato ${S.blocked.map(esc).join(', ')}. Vuoi sbloccarli tutti?`:'Non hai bloccato nessun utente.'}</p>${S.blocked.length?`<button class="btn ghost sm" data-act="unblock">Svuota lista bloccati</button>`:''}</div></div>
   <div class="lbl">AVANZATE</div>
   <div class="card scard"><span class="t" style="background:var(--redp);color:var(--red)">${ic('user',20)}</span><div class="tx"><h2>Account</h2><p>Elimina permanentemente il tuo account e tutti i dati associati.</p><button class="btn danger sm" data-act="open" data-s="delAccount">${ic('trash',16)}Elimina account</button></div></div></div>`},
-favs:()=>{const list=S.events.filter(e=>S.favs.has(e.id));return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Preferiti</h1><p>Gli eventi che hai salvato</p></div></header><div class="pscroll">
-  ${list.length?`<div class="lbl">EVENTI SALVATI</div>`+list.map(e=>`<div class="card fcard" style="--c:${CATS[e.cat].c}"><button class="row g12 grow1" style="min-width:0" data-act="goEvent" data-id="${e.id}"><span class="t">${ic(e.cat,24)}</span><span class="tx"><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small><em>${CATS[e.cat].n.toUpperCase()}</em></span></button><button class="rbtn fav on" data-act="unfav" data-id="${e.id}" aria-label="Rimuovi dai preferiti">${ic('heart')}</button></div>`).join(''):`<p class="empty">Nessun evento salvato.<br>Tocca il cuore nella scheda di un evento per ritrovarlo qui.</p>`}</div>`}
+favs:()=>{const all=S.favScope==='all',cat=S.favCat,mine=S.events.filter(e=>S.favs.has(e.id)&&visibleAny(e)&&(cat==='all'||e.cat===cat)),other=all?OTHERFAVS.filter(e=>cat==='all'||e.cat===cat):[],n=mine.length+other.length;
+  const row=e=>`<div class="card fcard" style="--c:${CATS[e.cat].c}"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="${e.id?'goEvent':'soon'}" data-id="${e.id||''}" data-m="${e.g?'Apri il gruppo “'+esc(e.g)+'” per vederlo':''}"><span class="t">${ic(e.cat,24)}</span><span class="tx"><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small><em>${CATS[e.cat].n.toUpperCase()}${e.g?' · '+esc(e.g).toUpperCase():''}</em></span></button>${e.id?`<button class="rbtn fav on" data-act="unfav" data-id="${e.id}" aria-label="Rimuovi dai preferiti">${ic('heart')}</button>`:`<span class="rbtn fav on" style="pointer-events:none">${ic('heart')}</span>`}</div>`;
+  return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Preferiti</h1><p>${all?'Salvati in tutti i gruppi':'Salvati nel gruppo attivo · '+esc(grp().name)}</p></div></header><div class="pscroll">
+  <div class="seg og ${all?'b':''}"><button data-act="favScope" data-v="group">${esc(grp().name)} · attivo</button><button data-act="favScope" data-v="all">Tutti i gruppi</button></div>
+  <div class="fchips">${[['all','Tutti','#1e1510'],...['lavoro','popup','food','movida'].map(k=>[k,CATS[k].n,CATS[k].c])].map(([k,l,c])=>`<button class="chip ${cat===k?'on':''}" data-act="favCat" data-k="${k}" style="--c:${c}">${l}</button>`).join('')}</div>
+  ${n?`<div class="lbl">${n} ${n===1?'EVENTO SALVATO':'EVENTI SALVATI'}</div>`+mine.map(row).join('')+other.map(row).join(''):`<p class="empty">Nessun evento salvato.<br>Tocca il cuore nella scheda di un evento per ritrovarlo qui.</p>`}</div>`},
+community:p=>{const g=grp(p.gid),mark=(i,t,d,a)=>`<button class="card gcard" ${a}><span class="gicon" style="background:var(--tint);color:var(--or);border-radius:16px">${ic(i,22)}</span><span class="gtx"><b>${t}</b><small>${d}</small></span>${ic('chevR',20)}</button>`;
+  return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>${esc(g.name)}</h1><p>Community pubblica · ${g.count||g.members.length} membri</p></div></header><div class="pscroll">
+  <div class="card pin"><small class="k">FISSATO DALL’ADMIN</small><b>${esc(g.pin)}</b><small>Tieni premuto un messaggio per fissarlo in alto.</small></div>
+  ${mark('heart','Preferiti del gruppo',S.events.filter(e=>S.favs.has(e.id)).length+' tappe salvate in questa community','data-act="favGroup" data-gid="'+g.id+'"')}
+  <div class="card who"><h3>Chi può pubblicare</h3><div class="seg ${g.who==='all'?'b':''}"><button data-act="who" data-gid="${g.id}" data-v="admins">Solo admin</button><button data-act="who" data-gid="${g.id}" data-v="all">Tutti i membri</button></div></div>
+  ${mark('pencil','Moderazione eventi','Come admin puoi modificare gli eventi di tutti','data-act="open" data-s="modList"')}
+  ${mark('crown','Admin e ruoli','Nomina altri admin tra i membri','data-act="page" data-p="roles" data-gid="'+g.id+'"')}
+  ${g.delReq?`<div class="softrow wait">${ic('clock',16)}Richiesta di eliminazione in valutazione</div>`:`<button class="btn danger full" data-act="open" data-s="delCommunity" data-gid="${g.id}">Richiedi eliminazione community</button>`}
+  <p class="hint c">La richiesta viene valutata dal team Pathemu.</p></div>`},
+roles:p=>{const g=grp(p.gid),role=m=>m==='fnc_fabio'?'creator':g.admins?.[m]?'admin':'member';
+  return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Admin e ruoli</h1><p>${g.type==='community'?esc(g.name):esc(g.name)+' · gruppo '+(g.vis==='pub'?'pubblico':'privato')}</p></div></header><div class="pscroll">
+  <div class="lbl">MEMBRI</div>
+  ${(g.members||['fnc_fabio']).map(m=>{const r=role(m);return `<div class="card rrow">${avatar(m,r==='member'?'v':'')}<span class="tx"><b>${esc(m)}</b><small>${r==='creator'?'Tu · creatore':r==='admin'?'Admin dal '+g.admins[m]:'Membro'}</small></span>${r==='member'?`<button class="btn pri xs" data-act="makeAdmin" data-gid="${g.id}" data-m="${esc(m)}">Nomina admin</button>`:`<span class="rbadge">Admin</span>`}</div>`}).join('')}
+  <div class="infocard"><b>Se il gruppo resta senza admin</b><p>Il ruolo passa in automatico al membro con il ranking più alto. Il punteggio resta privato.</p></div></div>`},
+profile:()=>`<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Il tuo profilo</h1><p>fnc_fabio</p></div></header><div class="pscroll">
+  <div class="pavatar">${avatar('fnc_fabio','xl')}<h2>fnc_fabio</h2></div>
+  <div class="stats">${[[36,'tappe'],[S.groups.filter(g=>!g.personal).length,'gruppi'],[12,'preferiti']].map(([n,l])=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="card rank"><small class="k">RANKING · VISIBILE SOLO A TE</small><h3>Livello 4 · Esploratore</h3><div class="bar"><i style="width:64%"></i></div><small>640 punti · ne mancano 360 al livello 5</small></div>
+  <div class="lbl">COME CRESCE</div>
+  ${[['Tappe pubblicate','+10 punti'],['Tappe salvate da altri','+5 punti'],['Partecipazione nei gruppi','+2 punti']].map(([a,b])=>`<div class="card rule"><span>${a}</span><b>${b}</b></div>`).join('')}
+  <p class="hint">Il ranking serve anche a scegliere un nuovo admin quando un gruppo ne resta senza.</p></div>`
 };
-function pushPage(name){
-  const el=document.createElement('div');el.className='page fresh';el._name=name;el.innerHTML=PAGES[name]();
+function pushPage(name,p={}){
+  const el=document.createElement('div');el.className='page fresh';el._name=name;el._p=p;el.innerHTML=PAGES[name](p);
   (pstack.at(-1)||$('#home')).classList.add('under');
   $('#pages').append(el);pstack.push(el);el.offsetHeight;el.classList.add('in');setTimeout(()=>el.classList.remove('fresh'),900);
 }
 function popPage(){const el=pstack.pop();if(!el)return;el.classList.remove('in');setTimeout(()=>el.remove(),600);(pstack.at(-1)||$('#home')).classList.remove('under')}
 function popAll(){while(pstack.length)popPage()}
-function refreshPages(){pstack.forEach(el=>{const sc=$('.pscroll',el)?.scrollTop||0;el.innerHTML=PAGES[el._name]();const n=$('.pscroll',el);if(n)n.scrollTop=sc})}
+function refreshPages(){pstack.forEach(el=>{const sc=$('.pscroll',el)?.scrollTop||0;el.innerHTML=PAGES[el._name](el._p);const n=$('.pscroll',el);if(n)n.scrollTop=sc})}
 
 /* ---------- mappa ---------- */
 const visible=e=>!S.blocked.includes(e.by)&&(S.filter==='all'||e.cat===S.filter||S.filters.find(f=>f.id===S.filter)?.cats.includes(e.cat));
@@ -234,8 +268,10 @@ function drawCal(el,dir=0){
   for(let d=1;d<=n;d++){const s=`${v.y}-${pad(v.m+1)}-${pad(d)}`;cells+=`<button class="day ${s===v.sel?'sel':''} ${s===td?'today':''}" ${s<td?'disabled':''} data-act="day" data-d="${s}">${d}</button>`}
   $('.cal',el).innerHTML=`<div class="row between"><button class="xbtn" data-act="calNav" data-d="-1" aria-label="Mese precedente">${ic('back')}</button><b class="month">${MESI[v.m]} ${v.y}</b><button class="xbtn" data-act="calNav" data-d="1" aria-label="Mese successivo">${ic('chevR')}</button></div><div class="wd">${[...'LMMGVSD'].map(x=>`<span>${x}</span>`).join('')}</div><div class="days ${dir>0?'sl':dir<0?'sr':''}">${cells}</div>`;
 }
-function drawResults(el,q){const list=S.events.filter(e=>visibleAny(e)&&(e.t+' '+e.addr+' '+CATS[e.cat].n).toLowerCase().includes(q.toLowerCase()));
-  $('.reslist',el).innerHTML=list.map(e=>`<button class="res" data-act="goEvent" data-id="${e.id}" style="--c:${CATS[e.cat].c}"><span class="t">${ic(e.cat,20)}</span><span><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small></span></button>`).join('')||`<p class="empty" style="padding:40px 10px">Nessun risultato per “${esc(q)}”.</p>`}
+function drawResults(el,q){const ql=q.toLowerCase(),list=S.events.filter(e=>visibleAny(e)&&(e.t+' '+e.addr+' '+CATS[e.cat].n).toLowerCase().includes(ql)),places=q.trim()?PLACES.filter(x=>(x.n+' '+x.c).toLowerCase().includes(ql)):[];
+  const evs=list.map(e=>`<button class="res" data-act="goEvent" data-id="${e.id}" style="--c:${CATS[e.cat].c}"><span class="t">${ic(e.cat,20)}</span><span><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small></span></button>`).join('');
+  const pl=places.map(x=>`<div class="res place"><span><b>${x.n}</b><small>${x.c} · ${x.km} km</small></span><button class="plus" data-act="addPlace" data-n="${x.n}" data-a="${x.n}, ${x.c}" aria-label="Aggiungi ${x.n}">${ic('plus',22)}</button></div>`).join('');
+  $('.reslist',el).innerHTML=(places.length&&list.length?`<div class="lbl" style="margin:6px 0">LUOGHI</div>`+pl+`<div class="lbl" style="margin:14px 0 6px">I TUOI EVENTI</div>`+evs:pl+evs)||`<p class="empty" style="padding:40px 10px">Nessun risultato per “${esc(q)}”.</p>`}
 const visibleAny=e=>!S.blocked.includes(e.by);
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('in'),2400)}
 const shake=el=>{el.classList.remove('shake');el.offsetHeight;el.classList.add('shake');$('input,textarea',el)?.focus({preventScroll:true})};
@@ -245,7 +281,7 @@ const val=(sh,n)=>$(`[name="${n}"]`,sh)?.value.trim()||'';
 /* ---------- nuovo gruppo: visibilità e scadenza ---------- */
 function setVis(sh){
   const comm=sh._type==='community',v=comm?'pub':sh._vis,seg=$('.seg.vis',sh);
-  seg.classList.toggle('b',v==='pub');seg.classList.toggle('locked',comm);
+  seg.classList.toggle('b',v==='pub');seg.classList.toggle('locked',comm);$('[data-fold="who"]',sh).classList.toggle('open',comm);$('.stick .btn span',sh).textContent=comm?'Crea community':'Crea gruppo';
   $('[data-vishint]',sh).innerHTML=comm?`${ic('lock',14)}Le community sono sempre pubbliche.`:v==='pub'?`${ic('globe',14)}Il gruppo è visibile a tutti e chiunque può unirsi.`:`${ic('lock',14)}Solo chi ha il codice invito può entrare, dopo la tua approvazione.`;
 }
 function setUntil(sh,d,chip){
@@ -264,8 +300,8 @@ forgotOrLogin(){$('#ltabs').classList.contains('b')?A.tab({dataset:{t:'in'}}):op
 sendReset(t){const sh=t.closest('.sheet');if(!val(sh,'mail').includes('@'))return shake($('.inp',sh));closeSheet();toast('Link inviato. Controlla la tua email.')},
 close(){closeSheet()},
 scrim(){closeSheet()},
-open(t){const s=t.dataset.s,p={...ctx(t)};$('#menu').classList.remove('in');openSheet(s,p)},
-page(t){$('#menu').classList.remove('in');closeAll();pushPage(t.dataset.p)},
+open(t){const s=t.dataset.s,p={...ctx(t)};if(t.dataset.gid)p.gid=t.dataset.gid;$('#menu').classList.remove('in');openSheet(s,p)},
+page(t){$('#menu').classList.remove('in');closeAll();pushPage(t.dataset.p,{gid:t.dataset.gid})},
 back(){popPage()},
 mapTap(){$('#menu').classList.remove('in');if(stack.at(-1)?._name==='event')closeAll()},
 marker(t){$('#menu').classList.remove('in');if(stack.at(-1)?._p.id==t.dataset.id)return;openEvent(t.dataset.id)},
@@ -310,7 +346,16 @@ switch(t){const sh=t.closest('.sheet'),on=t.classList.toggle('on'),f=$('[data-fo
 untilQuick(t){const sh=t.closest('.sheet'),d=new Date(),k=t.dataset.d;d.setDate(d.getDate()+(k==='wk'?((7-d.getDay())%7||7):+k));setUntil(sh,iso(d),t)},
 untilCustom(t){const sh=t.closest('.sheet');openSheet('deadline',{value:sh._until,title:'Scadenza accesso',hint:'Dopo questa data i membri escono dal gruppo.',onSet:d=>setUntil(sh,d,d?t:null)})},
 newGroupOk(t){const sh=t.closest('.sheet'),name=val(sh,'name');if(!name)return shake($$('.inp',sh)[0]);const timed=$('.switch',sh).classList.contains('on');if(timed&&!sh._until){const f=$('[data-fold="until"]',sh);const sb=$('.sbody',sh);sb.scrollTo({top:sb.scrollHeight,behavior:'smooth'});shake($('.field',f));return toast('Scegli quando scade l’accesso')}const k=$('.gpick.on',sh);
-  S.groups.push({id:'g'+S.nid++,name,icon:k.dataset.i,col:[k.dataset.c,k.dataset.c],tappe:0,members:['fnc_fabio'],code:'NEW'+(100+Math.random()*900|0),admin:true,type:sh._type,vis:sh._type==='community'?'pub':sh._vis,until:timed?sh._until:null});closeSheet();refreshPages();toast(`Gruppo “${name}” creato`)},
+  S.groups.push({id:'g'+S.nid++,name,icon:k.dataset.i,col:[k.dataset.c,k.dataset.c],tappe:0,members:['fnc_fabio'],code:'NEW'+(100+Math.random()*900|0),admin:true,type:sh._type,vis:sh._type==='community'?'pub':sh._vis,until:timed?sh._until:null,admins:{},...(sh._type==='community'?{who:$('.opt.on[data-w]',sh)?.dataset.w||'admins',count:1,pin:'Scrivi qui un messaggio da fissare in alto.'}:{})});closeSheet();refreshPages();toast(`${sh._type==='community'?'Community':'Gruppo'} “${name}” creato`)},
+favScope(t){S.favScope=t.dataset.v;refreshPages()},
+favCat(t){S.favCat=t.dataset.k;refreshPages()},
+favGroup(t){const id=t.dataset.gid;if(id!==S.group){S.group=id;updateSw()}S.favScope='group';S.favCat='all';pushPage('favs')},
+who(t){const g=grp(t.dataset.gid);g.who=t.dataset.v;t.parentElement.classList.toggle('b',g.who==='all');toast(g.who==='all'?'Ora possono pubblicare tutti i membri':'Ora pubblicano solo gli admin')},
+makeAdmin(t){const g=grp(t.dataset.gid),d=new Date();g.admins=g.admins||{};g.admins[t.dataset.m]=d.getDate()+' '+MESI[d.getMonth()].slice(0,3).toLowerCase();refreshPages();toast(`${t.dataset.m} è ora admin`)},
+sendDelReq(t){const sh=t.closest('.sheet'),g=grp(sh._p.gid);if(!val(sh,'reason'))return shake($('.inp',sh));g.delReq=true;closeSheet();openSheet('delReview',{gid:g.id});refreshPages()},
+modEdit(t){openSheet('edit',{id:t.dataset.id})},
+addPlace(t){closeAll();openSheet('add',{t:t.dataset.n,addr:t.dataset.a})},
+placeNext(t){const sh=t.closest('.sheet'),a=val(sh,'addr');if(!a)return shake($('.inp',sh));closeAll();openSheet('add',{addr:a})},
 perm(t){S[t.dataset.k]=true;refreshPages();toast(t.dataset.k==='notif'?'Notifiche attive':'Posizione attiva')},
 lang(t){S.lang=t.dataset.l;t.parentElement.classList.toggle('b',S.lang==='en')},
 unblock(){S.blocked=[];applyFilter();refreshPages();toast('Lista bloccati svuotata')},
