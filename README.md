@@ -17,6 +17,11 @@ Settings → Pages → Branch `main` / root → Save.
 Riferimento Figma: file XEX6OINDVXEmK7HKSzGUjd, pagina "Desin UI 2".
 
 ## Schermate incluse
-Accesso (login, registrazione, password dimenticata), mappa con filtri e ricerca (con "+" per aggiungere un luogo e popup indirizzo non registrato),
-scheda evento e azioni (modifica, copia, condividi, segnala, blocca, elimina, scadenza), preferiti per gruppo, gruppi (pubblico/privato, accesso a tempo),
-community (bacheca, chi può pubblicare, moderazione, richiesta di eliminazione), admin e ruoli, profilo con ranking privato, impostazioni.
+Accesso (login, registrazione, password dimenticata), mappa con filtri e ricerca, scheda evento e azioni, preferiti,
+"I miei gruppi" con filtro Tutti/Gruppi/Community e ricerca community.
+
+Gruppi e community hanno un'unica scheda (pulsante "i"): codice invito, membri (tu per primo, primi 10 e "Vedi tutti"),
+impostazioni per gli admin (richieste, visibilità pubblica/privata, chi può pubblicare), elenco eventi, uscita ed eliminazione.
+
+Ruoli di esempio: admin in WUP e Lineri Eventi, membro in Weekend a Siracusa e Catania Food Lovers.
+L'admin di una community modifica gli eventi altrui solo se possono pubblicare tutti. I dati sono di esempio.

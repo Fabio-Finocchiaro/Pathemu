@@ -47,30 +47,56 @@ const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 2
 
 /* ---------- dati ---------- */
 const CATS={movida:{n:'Movida',c:'#8b5cf6'},popup:{n:'Pop-up',c:'#ec4899'},esplora:{n:'Esplora',c:'#10b3a3'},food:{n:'Food',c:'#f5a524'},lavoro:{n:'Lavoro',c:'#3b82f6'}};
+const ME='fnc_fabio';
+const NOMI=['chiara.b','marco_t','anna.g','paolo_s','irene.m','simone_f','alessia.d','nico_r','federica.l','tommaso.v'];
+const popolo=(base,n)=>{const l=[...base,...NOMI.filter(x=>!base.includes(x))];for(let i=1;l.length<n;i++)l.push(NOMI[i%NOMI.length].split(/[._]/)[0]+'_'+String(i).padStart(3,'0'));return l.slice(0,n)};
+const attivi=(l,primi,n)=>{const s=new Set(primi);for(let i=10;s.size<n&&i<l.length;i++)s.add(l[i]);return s};
+const LIN=popolo([ME,'max_fin','marta_r','giulia.s','luca_m','dragos','sara.p','andrea_c','elena_v','davide.r'],128);
+const CTF=popolo([ME,'giulia.s','marta_r','luca_m','sara.p','andrea_c','elena_v','davide.r','chiara.b','marco_t'],342);
+
+const SLOT=[[254,250],[80,414],[172,458],[260,582],[108,652],[208,722],[284,384],[96,262],[190,330],[60,560],[236,668],[130,780]];
+const FILL={movida:['Concerto in piazzetta','Dj set al tramonto','Serata acustica'],popup:['Mercatino artigiano','Pop-up store','Scambio libri'],esplora:['Passeggiata panoramica','Giro in barca','Tour del centro'],food:['Brunch di quartiere','Cena sul mare','Degustazione etnea'],lavoro:['Open day botteghe','Coworking aperto','Incontro volontari']};
+const STRADE=['Via Etnea, Catania','Piazza Mazzini, Lineri','Via Galermo, Lineri','Lungomare, Catania','Via Roma, Misterbianco'];
+function eventi(gid,base,tot,autori){
+  const k=Object.keys(FILL),l=base.slice();
+  for(let i=0;l.length<tot;i++){const c=k[i%k.length];l.push([FILL[c][(i/k.length|0)%3]+(i>=15?' · bis':''),c,autori[i%autori.length],STRADE[i%STRADE.length]])}
+  return l.map(([t,cat,by,addr,link],i)=>({gid,t,cat,by,addr,link:link||'',x:SLOT[i%SLOT.length][0],y:SLOT[i%SLOT.length][1],km:(0.6+(i%9)*0.3).toFixed(1).replace('.',',')}));
+}
+const EVENTI=[
+  ...eventi('g1',[['Casa dei nonni','esplora',ME,'Via Galermo, 8, Lineri'],['Panificio preferito','food',ME,'Via Roma, 3, Misterbianco']],18,[ME]),
+  ...eventi('g2',[['WUP studio','lavoro',ME,'Via Rosina Anselmi, 90, Lineri, 95045 Misterbianco CT','instagram.com/wup.studio'],['Aperitivo sul porto','food','dragos','Via Dusmet, 12, Catania'],['Serata live al Molo','movida','max_fin','Via del Molo, 4, Lineri'],['Mercatino vintage','popup','dragos','Piazza Mazzini, Lineri','instagram.com/mercatino.vintage'],['Pranzo di squadra','food','max_fin','Via Roma, Misterbianco'],['Riunione clienti','lavoro',ME,'Via Etnea, 40, Catania'],['Concerto in villa','movida','dragos','Villa Bellini, Catania']],12,['max_fin','dragos']),
+  ...eventi('g3',[['Colazione in Ortigia','food',ME,'Ortigia, Siracusa'],['Tour del barocco','popup','max_fin','Piazza Duomo, Siracusa'],['Serata al Castello','movida','dragos','Castello Maniace, Siracusa'],['Cena sul mare','food','max_fin','Lungomare, Siracusa'],['Mercato di Ortigia','popup','dragos','Via Trento, Siracusa'],['Check-out','lavoro','max_fin','Ortigia, Siracusa']],6,['max_fin']),
+  ...eventi('g4',[['Mercatino in piazza','popup',ME,'Piazza Pertini, Lineri'],['Street food in via Roma','food','marta_r','Via Roma, Misterbianco'],['Concerto al parco','movida','dragos','Parco Comunale, Lineri'],['Coworking aperto','lavoro','marta_r','Via Galermo, Lineri'],['Serata in piazza','movida',ME,'Piazza Mazzini, Lineri'],['Assemblea di quartiere','lavoro','max_fin','Via Galermo, Lineri'],['Cinema all\u2019aperto','movida',ME,'Parco Comunale, Lineri'],['Sagra del paese','food','max_fin','Piazza Pertini, Lineri'],['Mercatino di Natale','popup',ME,'Via Roma, Misterbianco'],['Concerto di fine anno','movida','max_fin','Piazza Mazzini, Lineri'],['Colazione solidale','food',ME,'Via Galermo, Lineri'],['Incontro volontari','lavoro','max_fin','Parco Comunale, Lineri']],24,['marta_r','dragos','giulia.s','luca_m']),
+  ...eventi('g5',[['Tour dello street food','food','giulia.s','Via Plebiscito, Catania'],['Aperitivo in centro','food','giulia.s','Via Santa Filomena, Catania'],['Mercato del pesce','popup','giulia.s','Pescheria, Catania'],['Degustazione etnea','food','giulia.s','Via Etnea, Catania'],['Notte del gusto','movida','giulia.s','Piazza Università, Catania']],31,['giulia.s'])
+].map((e,i)=>({id:i+1,...e}));
+
 const S={
-  events:[
-    {id:1,t:'Serata live al Molo',cat:'movida',x:254,y:250,addr:'Via del Molo, 4, Lineri',km:'0,9',by:'marta_r',link:''},
-    {id:2,t:'Trattoria da Nino',cat:'food',x:80,y:414,addr:'Via Galermo, 21, Lineri',km:'0,6',by:'dragos',link:''},
-    {id:3,t:'WUP studio',cat:'lavoro',x:172,y:458,addr:'Via Rosina Anselmi, 90, Lineri, 95045 Misterbianco CT',km:'1,2',by:'fnc_fabio',link:'instagram.com/wup.studio'},
-    {id:4,t:'Mercatino vintage',cat:'popup',x:260,y:582,addr:'Piazza Mazzini, Lineri',km:'1,4',by:'max_fin',link:'instagram.com/mercatino.vintage'},
-    {id:5,t:'Belvedere di Lineri',cat:'esplora',x:108,y:652,addr:'Strada Panoramica, Lineri',km:'1,8',by:'marta_r',link:''},
-    {id:6,t:'Dj set in piazza',cat:'movida',x:208,y:722,addr:'Piazza Pertini, Lineri',km:'2,1',by:'dragos',link:''},
-    {id:7,t:'Aperitivo sul porto',cat:'food',x:284,y:384,addr:'Lungomare, 12, Lineri',km:'0,8',by:'max_fin',link:''}],
-  favs:new Set([3,4,7,1]),favScope:'group',favCat:'all', filter:'all', filters:[{id:'f1',name:'Serata',cats:['movida','food']}],
+  events:EVENTI,
+  favs:new Set(EVENTI.filter(e=>['WUP studio','Mercatino vintage','Aperitivo sul porto','Serata live al Molo','Street food in via Roma'].includes(e.t)).map(e=>e.id)),favScope:'all',favCat:'all', filter:'all', filters:[{id:'f1',name:'Serata',cats:['movida','food']}],
   groups:[
-    {id:'g1',name:'Mappa di fnc_fabio',icon:'map',col:['#ffb547','#ff7a2f'],personal:true,tappe:18,admin:true},
-    {id:'g2',name:'WUP',icon:'users',col:['#ff8a4c','#ee5410'],tappe:12,members:['fnc_fabio','max_fin','dragos'],code:'FZP3MB',admin:true,vis:'priv',admins:{max_fin:'12 nov'}},
-    {id:'g3',name:'Weekend a Siracusa',icon:'heart',col:['#3bb8e8','#3b82f6'],tappe:6,until:'2026-11-20',vis:'priv',members:['marta_r','fnc_fabio']},
-    {id:'g4',name:'Lineri Eventi',icon:'users',col:['#8b5cf6','#6d3ee0'],type:'community',vis:'pub',tappe:4,count:128,members:['fnc_fabio','max_fin','marta_r','dragos','giulia.s'],code:'LNR2K9',admin:true,who:'admins',pin:'Sabato mercatino in piazza: ritrovo alle 18:00.',admins:{max_fin:'12 nov'}}],
-  group:'g2', blocked:[], notif:false, geo:false, lang:'it', nid:8, shown:false
+    {id:'g1',name:'Mappa di fnc_fabio',icon:'map',col:['#ffb547','#ff7a2f'],personal:true,admin:true},
+    {id:'g2',name:'WUP',icon:'users',col:['#ff8a4c','#ee5410'],members:[ME,'max_fin','dragos'],active:new Set([ME,'max_fin']),code:'FZP3MB',admin:true,vis:'priv',admins:{max_fin:'12 nov'}},
+    {id:'g3',name:'Weekend a Siracusa',icon:'heart',col:['#3bb8e8','#3b82f6'],until:'2026-12-20',vis:'priv',members:[ME,'max_fin','dragos'],active:new Set(['max_fin']),code:'WKD7SR',admins:{max_fin:'3 nov'}},
+    {id:'g4',name:'Lineri Eventi',icon:'heart',col:['#10b3a3','#3b82f6'],type:'community',vis:'pub',members:LIN,active:attivi(LIN,LIN.slice(0,5),41),code:'LNR2K9',admin:true,who:'all',pin:'Sabato mercatino in piazza: ritrovo alle 18:00.',admins:{max_fin:'12 nov'}},
+    {id:'g5',name:'Catania Food Lovers',icon:'food',col:['#10b3a3','#3b82f6'],type:'community',vis:'pub',members:CTF,active:attivi(CTF,CTF.slice(0,4),96),code:'CTF4L8',who:'admins',admins:{'giulia.s':'2 ott'}}],
+  group:'g2', gfilter:'all', blocked:[], notif:false, geo:false, lang:'it', nid:500, shown:false
 };
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const phone=$('#phone');phone.addEventListener('scroll',()=>{phone.scrollTop=0;phone.scrollLeft=0});
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const OTHERFAVS=[{t:'Pasta fresca da Rosa',cat:'food',addr:'Via Etnea, 18, Catania',km:'4,2',g:'Weekend a Siracusa'},{t:'Concerto al tramonto',cat:'movida',addr:'Ortigia, Siracusa',km:'62',g:'Weekend a Siracusa'}];
 const PLACES=[{n:'Piazza Duomo',c:'Catania',km:'3,4'},{n:'Piazza Stesicoro',c:'Catania',km:'4,1'},{n:'Piazza Pertini',c:'Misterbianco',km:'1,8'},{n:'Lungomare Ognina',c:'Catania',km:'5,6'},{n:'Via Etnea',c:'Catania',km:'3,9'}];
 const ev=id=>S.events.find(e=>e.id==id);
 const grp=id=>S.groups.find(g=>g.id===(id||S.group));
+const isComm=g=>g.type==='community';
+const isAdm=(g,m)=>m===ME?!!g.admin:!!g.admins?.[m];
+const canPublish=g=>!isComm(g)||g.admin||g.who==='all';
+/* l'admin di una community modifica gli eventi altrui solo se tutti possono pubblicare */
+const canEdit=e=>{const g=grp(e.gid);return e.by===ME||!!g?.admin&&(!isComm(g)||g.who==='all')};
+const canDelete=e=>e.by===ME||!!grp(e.gid)?.admin;
+/* con "Solo admin" una community mostra solo gli eventi pubblicati dagli admin */
+const published=e=>{const g=grp(e.gid);return !g||!isComm(g)||g.who==='all'||isAdm(g,e.by)};
+const gEvents=g=>S.events.filter(e=>e.gid===g.id&&visibleAny(e));
+const ordered=g=>{const w=m=>m===ME?0:isAdm(g,m)?1:2;return [...g.members].sort((a,b)=>w(a)-w(b))};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
@@ -83,22 +109,38 @@ const head=t=>`<div class="shead grab"><h2>${t}</h2><button class="xbtn" data-ac
 const catChips=(sel,multi,label='Categoria')=>`<div class="field"><span>${label}</span><div class="chips" ${multi?'data-multi="1"':''}>${Object.entries(CATS).map(([k,c])=>`<button class="chip ${sel.includes(k)?'on':''}" data-act="chip" data-cat="${k}" style="--c:${c.c}">${ic(k,16)}${c.n}</button>`).join('')}</div></div>`;
 const fold=(k,inner,open)=>`<div class="fold ${open?'open':''}" data-fold="${k}"><div>${inner}</div></div>`;
 const badge=(t,k)=>`<span class="badge ${k}">${t}</span>`;
-const gicon=(g,cls='')=>`<span class="gicon ${cls}" style="background:linear-gradient(135deg,${g.col[0]},${g.col[1]})">${ic(g.icon,cls?20:24)}</span>`;
+const gicon=(g,cls='')=>`<span class="gicon ${cls}" style="background:linear-gradient(135deg,${g.col[0]},${g.col[1]})">${g.emoji?`<span class="emo">${g.emoji}</span>`:ic(g.icon,cls?20:24)}</span>`;
+const crown=g=>g.admin?`<i class="crown" aria-label="Sei admin">${ic('crown',16)}</i>`:'';
+const sec=(t,n,extra='')=>`<div class="sec"><h3>${t}${n!=null?`<span>${n}</span>`:''}</h3>${extra}</div>`;
+const memberRow=(g,m)=>{const me=m===ME,on=g.active?.has(m);return `<${me?'div':'button'} class="member" ${me?'':`data-act="member" data-gid="${g.id}" data-m="${esc(m)}"`}>${avatar(m)}<span class="tx"><b>${esc(m)}${me?' (tu)':''}</b><small class="${on?'on':''}">${on?'Membro attivo':'Membro'}</small></span>${isAdm(g,m)?`<span class="abadge">${ic('crown',13)}Admin</span>`:''}</${me?'div':'button'}>`};
+const eventRow=(e,tag)=>`<div class="card fcard ev" style="--c:${CATS[e.cat].c}"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="goEvent" data-id="${e.id}"><span class="t">${ic(e.cat,24)}</span><span class="tx"><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))}</small><em>${CATS[e.cat].n.toUpperCase()} · ${tag?esc(grp(e.gid)?.name||'').toUpperCase():'DA '+(e.by===ME?'TE':esc(e.by).toUpperCase())}</em></span></button>${canEdit(e)&&!tag?`<button class="rbtn pen" data-act="editEv" data-id="${e.id}" aria-label="Modifica evento">${ic('pencil')}</button>`:''}</div>`;
+const actions=(...b)=>`<div class="stackb">${b.join('')}</div>`;
 const avatar=(n,cls='')=>`<span class="avatar ${cls}">${esc(n[0].toUpperCase())}</span>`;
 const confirmDef=o=>({handle:true,ok:o.ok,html:`<div class="cf"><span class="cftile">${ic(o.icon,28)}</span><h2>${o.title}</h2><p>${o.body}</p></div><div class="row g10">${btn('ghost grow1','Annulla',null,'close')}${btn('danger grow1',o.cta,o.icon,'ok')}</div>`});
 const dlChip=d=>`<button class="achip ${d?'set':''}" data-act="deadline">${ic('clock',15)}<span>${d?'Scade il '+fmtD(d):'Imposta scadenza'}</span></button>`;
 
+/* bolla delle azioni: chiusa di partenza; --i conta le icone da destra, --o da sinistra */
+function abar(left,right){
+  const items=((left?left+'<i></i>':'')+right).match(/<button[\s\S]*?<\/button>|<i><\/i>/g),n=items.length,seps=items.filter(x=>x==='<i></i>').length;
+  const w=(n-seps)*40+seps+(n-1)*8+12;
+  return `<div class="abar" style="--w:${w}px">${items.map((x,k)=>x.replace(/^<(button|i)/,`<$1 style="--i:${n-1-k};--o:${k}"`)).join('')}</div>`;
+}
+function setBar(sh,on){const bar=sh&&$('.abar',sh);if(!bar)return false;const was=bar.classList.contains('open');bar.classList.toggle('open',on);const d=$('.dots',sh);d.classList.toggle('on',on);d.setAttribute('aria-expanded',on);return was}
+
 /* ---------- schede ---------- */
 const SHEETS={
-event:p=>{const e=ev(p.id),c=CATS[e.cat];return{modal:false,handle:true,
-  extra:`<div class="abar open"><button class="rbtn r" data-act="open" data-s="report" aria-label="Segnala">${ic('flag')}</button><button class="rbtn r" data-act="open" data-s="block" aria-label="Blocca utente">${ic('ban')}</button><i></i><button class="rbtn r" data-act="open" data-s="del" aria-label="Elimina">${ic('trash')}</button><button class="rbtn" data-act="open" data-s="edit" aria-label="Modifica">${ic('pencil')}</button><button class="rbtn" data-act="open" data-s="copy" aria-label="Copia in un gruppo">${ic('copy')}</button></div>`,
-  html:`<div class="row between grab"><span class="chip on" style="--c:${c.c}">${ic(e.cat,16)}${c.n}</span><div class="row g8"><button class="rbtn" data-act="open" data-s="share" aria-label="Condividi">${ic('share')}</button><button class="rbtn fav ${S.favs.has(e.id)?'on':''}" data-act="fav" aria-label="Salva nei preferiti">${ic('heart')}</button><button class="rbtn" data-act="abar" aria-label="Azioni evento">${ic('more')}</button></div></div>
+event:p=>{const e=ev(p.id),c=CATS[e.cat],g=grp(e.gid),mine=e.by===ME;
+  const b=(s,i,l,r)=>`<button class="rbtn ${r?'r':''}" data-act="open" data-s="${s}" aria-label="${l}">${ic(i)}</button>`;
+  const left=mine?'':b('report','flag','Segnala',1)+b('block','ban','Blocca utente',1);
+  const right=(canDelete(e)?b('del','trash','Elimina',1):'')+(canEdit(e)?b('edit','pencil','Modifica'):'')+b('copy','copy','Copia in un gruppo');
+  return{modal:false,handle:true,extra:abar(left,right),
+  html:`<div class="row between grab"><span class="chip on" style="--c:${c.c}">${ic(e.cat,16)}${c.n}</span><div class="row g8"><button class="rbtn" data-act="open" data-s="share" aria-label="Condividi">${ic('share')}</button><button class="rbtn fav ${S.favs.has(e.id)?'on':''}" data-act="fav" aria-label="Salva nei preferiti">${ic('heart')}</button><button class="rbtn dots" data-act="abar" aria-label="Azioni evento" aria-expanded="false">${ic('more')}</button></div></div>
   <div><h1>${esc(e.t)}</h1><p class="addr">${ic('pin',15)}<span>${esc(e.addr.split(',').slice(0,3).join(','))}</span><b>· ${e.km} km</b></p></div>
   ${e.link?`<button class="linkcard" data-act="soon" data-m="Apertura del link"><span class="row g12"><span class="thumb">${ic('popup',26)}</span><span class="ltx"><small>LINK</small><b>${esc(e.link)}</b><span>Foto e post importati dal link</span></span>${ic('chevR',20)}</span><span class="shots"><i></i><i></i><i></i></span></button>`:''}
-  <div class="row g8 wrap"><span class="pill">${ic('users',14)}${grp().personal?'Mappa personale':'Gruppo '+esc(grp().name)}</span><span class="pill">${ic('user',14)}da ${esc(e.by)}</span>${e.deadline?`<span class="pill">${ic('clock',14)}fino al ${fmtD(e.deadline)}</span>`:''}</div>
+  <div class="row g8 wrap"><span class="pill">${ic('users',14)}${g.personal?'Mappa personale':(isComm(g)?'Community ':'Gruppo ')+esc(g.name)}</span><span class="pill">${ic('user',14)}da ${esc(e.by)}</span>${e.deadline?`<span class="pill">${ic('clock',14)}fino al ${fmtD(e.deadline)}</span>`:''}</div>
   ${btn('pri full','GO','navigate','soon','data-m="Navigazione"')}`}},
 edit:p=>{const e=ev(p.id);return{init:el=>el._dl=e.deadline||null,html:head('Modifica evento')+
-  (grp().admin&&e.by!=='fnc_fabio'?`<div class="modbar"><b>Modifichi come moderatore</b><small>Evento pubblicato da ${esc(e.by)}</small></div>`:'')+`<div class="addrbox"><span class="t">${ic('pin',20)}</span><div><small>INDIRIZZO</small><p>${esc(e.addr)}</p></div></div>`+
+  (e.by!==ME?`<div class="modbar"><b>Modifichi come moderatore</b><small>Evento pubblicato da ${esc(e.by)}</small></div>`:'')+`<div class="addrbox"><span class="t">${ic('pin',20)}</span><div><small>INDIRIZZO</small><p>${esc(e.addr)}</p></div></div>`+
   field('Titolo','title',e.t)+catChips([e.cat])+
   `<div class="row g8 wrap"><button class="achip ${e.note?'set':''}" data-act="fold" data-k="note">${ic('note',15)}<span>Aggiungi note</span></button>${dlChip(e.deadline)}</div>`+
   fold('note',field('Note','note',e.note,'Orari, consigli, cosa portare…',null,true),!!e.note)+
@@ -110,7 +152,7 @@ add:(p={})=>({init:el=>el._dl=null,html:head('Aggiungi evento')+field('Titolo','
   fold('note',field('Note','note','','Orari, consigli, cosa portare…',null,true))+fold('link',field('Link Instagram / Sito','link','','https://','link'))+
   btn('pri full','Crea evento','plus','create')}),
 copy:p=>{const e=ev(p.id);return{nopad:true,html:`<div class="chead grab"><div class="row between"><small>COPIA EVENTO</small><button class="xbtn" data-act="close" aria-label="Chiudi">${ic('close')}</button></div><h1>${esc(e.t)}</h1><p>${esc(e.addr)}</p><div class="note">${ic('info',16)}<span>Nasce una copia indipendente: modifiche e scadenze restano separate.</span></div></div>
-  <div class="cbody"><div class="lbl" style="margin:0 0 2px">DOVE LO COPIAMO?</div>${S.groups.filter(g=>g.id!==S.group).map((g,i)=>`<button class="opt ${i?'':'on'}" data-act="opt" data-id="${g.id}">${gicon(g,'sm')}<span class="tx"><b>${esc(g.name)}</b>${g.personal?badge('MAPPA PERSONALE','per'):badge((g.type==='community'?'COMMUNITY · ':'GRUPPO · ')+(g.count||g.members?.length||1)+' MEMBRI','neu')}</span><span class="radio">${ic('check',14)}</span></button>`).join('')||'<p class="lead">Non hai altri gruppi in cui copiarlo.</p>'}<div style="height:4px"></div>${btn('pri full','Copia qui','copy','copyHere')}</div>`}},
+  <div class="cbody"><div class="lbl" style="margin:0 0 2px">DOVE LO COPIAMO?</div>${S.groups.filter(g=>g.id!==e.gid&&canPublish(g)).map((g,i)=>`<button class="opt ${i?'':'on'}" data-act="opt" data-id="${g.id}">${gicon(g,'sm')}<span class="tx"><b>${esc(g.name)}</b>${g.personal?badge('MAPPA PERSONALE','per'):badge((isComm(g)?'COMMUNITY · ':'GRUPPO · ')+g.members.length+' MEMBRI','neu')}</span><span class="radio">${ic('check',14)}</span></button>`).join('')||'<p class="lead">Non hai altri gruppi in cui copiarlo.</p>'}<div style="height:4px"></div>${btn('pri full','Copia qui','copy','copyHere')}</div>`}},
 share:p=>{const e=ev(p.id);return{html:head('Condividi evento')+
   `<div class="addrbox"><span class="t">${ic('pin',20)}</span><div><p>${esc(e.t)}</p><span class="lead" style="font-size:12px">${esc(e.addr.split(',').slice(0,3).join(','))}</span></div></div>
   <div class="lbl" style="margin:0">CONDIVIDI CON</div>
@@ -119,25 +161,49 @@ share:p=>{const e=ev(p.id);return{html:head('Condividi evento')+
 report:p=>({html:head('Segnala evento')+`<p class="lead">Perché vuoi segnalare “${esc(ev(p.id).t)}”?</p><div style="display:grid;gap:8px">${['Contenuto inappropriato','Posizione errata','Evento falso o spam','Altro'].map(m=>`<button class="opt slim" data-act="opt"><span>${m}</span><span class="radio">${ic('check',14)}</span></button>`).join('')}</div>`+
   field('Dettagli (facoltativo)','det','','Aggiungi qualche dettaglio…')+`<div class="row g10">${btn('ghost','Annulla',null,'close')}${btn('pri grow1','Invia segnalazione','flag','sendReport')}</div>`}),
 block:p=>{const e=ev(p.id);return confirmDef({icon:'ban',title:`Bloccare ${esc(e.by)}?`,body:'Non vedrai più i suoi eventi sulla mappa. Puoi sbloccarlo quando vuoi da Impostazioni › Utenti bloccati.',cta:'Blocca utente',ok(){S.blocked.push(e.by);closeAll();applyFilter();refreshPages();toast(`${e.by} è stato bloccato`)}})},
-del:p=>{const e=ev(p.id);return confirmDef({icon:'trash',title:'Eliminare questo evento?',body:`“${esc(e.t)}” verrà rimosso dalla mappa${grp().personal?'':' del gruppo '+esc(grp().name)}. L’azione non si può annullare.`,cta:'Elimina',ok(){closeAll();removeEvent(e.id);toast('Evento eliminato')}})},
+del:p=>{const e=ev(p.id);return confirmDef({icon:'trash',title:'Eliminare questo evento?',body:`“${esc(e.t)}” verrà rimosso dalla mappa${grp(e.gid).personal?'':' di '+esc(grp(e.gid).name)}. L’azione non si può annullare.`,cta:'Elimina',ok(){closeAll();removeEvent(e.id);toast('Evento eliminato')}})},
 deadline:p=>({html:head(p.title||'Imposta scadenza')+`<div class="cal"></div><p class="hint">${ic('info',14)}${p.hint||'Dopo la scadenza l’evento scompare dalla mappa.'}</p><div class="row g10">${btn('ghost','Rimuovi',null,'dlClear')}${btn('pri grow1','Conferma scadenza','check','dlOk')}</div>`,
   init(el){const d=p.value?new Date(p.value+'T12:00'):new Date();el._v={y:d.getFullYear(),m:d.getMonth(),sel:p.value||null};drawCal(el)}}),
 filter:p=>{const f=S.filters.find(x=>x.id===p.fid);return{html:head(f?'Modifica filtro':'Crea filtro')+field('Nome del filtro','name',f?.name,'Es. Serata, Weekend, Relax…')+catChips(f?f.cats:[],true,'Categorie incluse')+
   (f?`<div class="row g10">${btn('danger','Elimina','trash','open','data-s="delFilter"')}${btn('pri grow1','Salva modifiche','check','saveFilter')}</div>`:`<p class="hint">${ic('info',14)}Il filtro comparirà nel menu sopra il pulsante filtro della mappa.</p>${btn('pri full','Salva filtro','check','saveFilter')}`)}},
 delFilter:p=>{const f=S.filters.find(x=>x.id===p.fid);return confirmDef({icon:'trash',title:'Eliminare il filtro?',body:`“${esc(f.name)}” verrà rimosso dal menu filtro. Gli eventi sulla mappa non vengono cancellati.`,cta:'Elimina filtro',ok(){S.filters=S.filters.filter(x=>x!==f);if(S.filter===f.id)S.filter='all';closeAll();applyFilter();renderMenu();toast('Filtro eliminato')}})},
-groupDetail:p=>{const g=grp(p.gid);return{html:`<div class="shead grab"><div class="row g10" style="min-width:0">${gicon(g,'sm')}<h2 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)}</h2>${badge('ATTIVO','ok')}</div><button class="xbtn" data-act="close" aria-label="Chiudi">${ic('close')}</button></div>
-  ${g.personal?'':`<div class="row g8 wrap"><span class="pill">${ic(g.vis==='pub'?'globe':'lock',14)}${g.vis==='pub'?'Pubblico':'Privato'}</span>${g.until?`<span class="pill">${ic('clock',14)}Accessi fino al ${fmtD(g.until)}</span>`:''}</div>`}
-  ${g.code?`<div class="codebox"><small>CODICE INVITO</small><div class="row between"><b class="code">${g.code}</b><button class="btn dark sm" data-act="copyCode">${ic('copy',16)}Copia</button></div><div class="linkrow">${ic('link',14)}<span>map-a.vercel.app/join?code=<span class="c2">${g.code}</span></span></div><p>${g.vis==='pub'?'Il gruppo è pubblico: chiunque può unirsi con questo codice o dal link.':'Chi usa questo codice entra solo dopo la tua approvazione.'}</p><button class="btn ghost sm" data-act="regen">${ic('refresh',16)}Rigenera codice</button></div>
-  ${g.vis==='pub'?'':`<div class="lbl" style="margin:0"><span>RICHIESTE IN ATTESA</span><span>0</span></div><div class="softrow">${ic('check',16)}Nessuna richiesta in attesa.</div>`}`:''}
-  <div class="lbl" style="margin:0"><span>MEMBRI</span><span>${g.count||(g.members||['fnc_fabio']).length}</span></div>
-  <div style="display:grid;gap:10px">${(g.members||['fnc_fabio']).map(m=>`<div class="member">${avatar(m)}${esc(m)}${m==='fnc_fabio'&&g.admin||g.admins?.[m]?`<span class="badge per">Admin</span>`:''}</div>`).join('')}</div>
-  ${g.admin&&!g.personal?`<div style="display:grid;gap:10px">${g.type==='community'?btn('pri full','Gestisci community','settings','page','data-p="community" data-gid="'+g.id+'"'):''}${btn('ghost full','Admin e ruoli','crown','page','data-p="roles" data-gid="'+g.id+'"')}</div>`:''}
-  ${g.personal?'':btn('danger full',g.admin?'Elimina gruppo':'Esci dal gruppo',g.admin?'trash':'logout','open','data-s="delGroup"')}`}},
-delGroup:p=>{const g=grp(p.gid);return confirmDef({icon:g.admin?'trash':'logout',title:g.admin?'Eliminare il gruppo?':'Uscire dal gruppo?',body:`“${esc(g.name)}” e le sue tappe non saranno più sulla tua mappa.`,cta:g.admin?'Elimina gruppo':'Esci',ok(){S.groups=S.groups.filter(x=>x!==g);if(S.group===g.id)S.group='g1';closeAll();updateSw();refreshPages();toast(g.admin?'Gruppo eliminato':'Sei uscito dal gruppo')}})},
+groupDetail:p=>{const g=grp(p.gid),c=isComm(g),pub=g.vis==='pub',list=ordered(g),evs=gEvents(g),admins=list.filter(m=>isAdm(g,m)).length;
+  const code=`<div class="codebox"><small>CODICE INVITO</small><div class="row between"><b class="code">${g.code}</b><button class="btn dark sm" data-act="copyCode">${ic('copy',16)}Copia</button></div><div class="linkrow">${ic('link',14)}<span>map-a.vercel.app/join?code=<span class="c2">${g.code}</span></span></div><p>${pub?(c?'Community pubblica: chiunque può unirsi con il codice.':'Gruppo pubblico: chiunque può unirsi con il codice.'):(g.admin?'Chi usa questo codice entra solo dopo la tua approvazione.':'Chi usa questo codice entra solo dopo l’approvazione dell’admin.')}</p>${g.admin?`<button class="btn ghost sm" data-act="regen">${ic('refresh',16)}Rigenera codice</button>`:''}</div>`;
+  const members=sec('Membri',g.members.length,`<button class="xbtn lens" data-act="open" data-s="msearch" aria-label="Cerca membri">${ic('search')}</button>`)+
+    (c?`<p class="summary">${admins} admin · ${g.active.size} membri attivi</p>`:'')+
+    `<div class="mlist">${list.slice(0,10).map(m=>memberRow(g,m)).join('')}</div>`+
+    (list.length>10?btn('ghost full',`Vedi tutti (altri ${list.length-10})`,null,'open','data-s="members"'):'')+
+    (g.admin?`<p class="hint">Tocca un membro per nominarlo o toglierlo da admin, rimuoverlo o bannarlo.</p>`:'');
+  const requests=`<div class="card setrow"><span class="t">${ic('clock',20)}</span><span class="tx"><b>Richieste in attesa</b><small>Nessuna richiesta al momento</small></span></div>`;
+  const settings=!g.admin?'':sec(c?'Impostazioni community':'Impostazioni gruppo')+(c?
+    `<div class="card who"><h3>Visibilità</h3><div class="seg ${pub?'':'b'}"><button data-act="gvis" data-v="pub">Pubblica</button><button data-act="gvis" data-v="priv">Privata</button></div><p class="hint">${pub?'Chiunque può trovarla e unirsi con il codice.':'Non compare liberamente: si entra solo dopo l’approvazione di un admin.'}</p></div>`+(pub?'':requests)+
+    `<div class="card who"><h3>Chi può pubblicare</h3><div class="seg ${g.who==='all'?'b':''}"><button data-act="who" data-v="admins">Solo admin</button><button data-act="who" data-v="all">Tutti i membri</button></div></div>`+
+    (g.pin?`<div class="card pin"><small class="k">FISSATO DALL’ADMIN</small><b>${esc(g.pin)}</b><small>Tieni premuto un messaggio per fissarlo in alto.</small></div>`:'')
+    :(pub?`<div class="softrow">${ic('check',16)}Gruppo pubblico: non servono approvazioni.</div>`:requests));
+  const events=sec('Eventi',evs.length)+(evs.length?`<div class="mlist">${evs.slice(0,5).map(e=>eventRow(e)).join('')}</div>`:`<p class="empty slim">Ancora nessun evento.</p>`)+
+    (evs.length>5?btn('ghost full',`Vedi tutti gli eventi (altri ${evs.length-5})`,null,'open','data-s="events"'):'')+
+    (c&&g.admin?`<p class="hint">${g.who==='all'?'Pubblicano tutti: come admin puoi modificare anche gli eventi dei membri.':'Pubblicano solo gli admin: puoi modificare i tuoi eventi.'}</p>`:'');
+  const end=`<div class="endb">${btn('ghost full',c?'Esci dalla community':'Esci dal gruppo','logout','open','data-s="exitGroup"')}${!g.admin?'':c?(g.delReq?`<div class="softrow wait">${ic('clock',16)}Richiesta di eliminazione in valutazione</div>`:btn('danger full','Richiedi eliminazione','trash','open','data-s="delCommunity"')):btn('danger full','Elimina gruppo','trash','open','data-s="delGroup"')}</div>`;
+  return{handle:true,html:`<div class="shead grab"><div class="row g10" style="min-width:0">${gicon(g,'sm')}<h2 class="clip">${esc(g.name)}</h2>${badge('ATTIVO','ok')}</div><button class="xbtn" data-act="close" aria-label="Chiudi">${ic('close')}</button></div>
+  ${g.until?`<div class="row g8"><span class="pill">${ic('clock',14)}Accessi fino al ${fmtD(g.until)}</span></div>`:''}${code}${members}${settings}${events}${end}`}},
+members:p=>{const g=grp(p.gid);return{handle:true,html:head(esc(g.name))+sec('Membri',g.members.length,`<button class="xbtn lens" data-act="open" data-s="msearch" aria-label="Cerca membri">${ic('search')}</button>`)+`<div class="mlist">${ordered(g).map(m=>memberRow(g,m)).join('')}</div>`}},
+msearch:p=>({handle:true,html:head('Cerca membri')+`<div class="inp">${ic('search')}<input data-msearch placeholder="Nome utente…" autocomplete="off"></div><div class="mlist reslist"></div>`,init:el=>drawMembers(el,'')}),
+events:p=>{const g=grp(p.gid),l=gEvents(g);return{handle:true,html:head(esc(g.name))+sec('Eventi',l.length)+`<div class="mlist">${l.map(e=>eventRow(e)).join('')}</div>`}},
+member:p=>{const g=grp(p.gid),m=p.m,adm=isAdm(g,m);return{handle:true,html:head(esc(m))+`<p class="lead">${adm?'Admin':g.active?.has(m)?'Membro attivo':'Membro'} · ${esc(g.name)}</p>`+(g.admin?
+  actions(adm?btn('danger full','Togli admin','crown','open','data-s="unadmin"'):btn('pri full','Nomina admin','crown','makeAdmin'),btn('ghost full',isComm(g)?'Elimina dalla community':'Rimuovi dal gruppo',null,'kick'),btn('danger full','Banna','ban','open','data-s="banUser"'),btn('cream full','Annulla',null,'close'))
+  :actions(btn('ghost full','Segnala','flag','open','data-s="reportUser"'),btn('danger full','Blocca','ban','open','data-s="blockUser"'),btn('cream full','Annulla',null,'close')))}},
+unadmin:p=>{const g=grp(p.gid);return confirmDef({icon:'crown',title:`Togliere admin a ${esc(p.m)}?`,body:`Resterà in ${esc(g.name)} senza poter gestire ruoli, membri ed eventi altrui.`,cta:'Togli admin',ok(){delete g.admins[p.m];closeSheet();closeSheet();refreshAll();toast(`${p.m} non è più admin`)}})},
+banUser:p=>{const g=grp(p.gid);return confirmDef({icon:'ban',title:`Bannare ${esc(p.m)}?`,body:'Non potrà più rientrare, nemmeno con il codice invito.',cta:'Conferma ban',ok(){dropMember(g,p.m);closeSheet();closeSheet();refreshAll();toast(`${p.m} è stato bannato`)}})},
+blockUser:p=>confirmDef({icon:'ban',title:`Bloccare ${esc(p.m)}?`,body:'Non vedrai più i suoi eventi. Puoi sbloccarlo da Impostazioni › Utenti bloccati.',cta:'Blocca utente',ok(){S.blocked.push(p.m);closeSheet();closeSheet();applyFilter();refreshAll();toast(`${p.m} è stato bloccato`)}}),
+reportUser:p=>({handle:true,html:head('Segnala utente')+`<p class="lead">Perché vuoi segnalare ${esc(p.m)}?</p><div style="display:grid;gap:8px">${['Comportamento inappropriato','Spam','Profilo falso','Altro'].map(m=>`<button class="opt slim" data-act="opt"><span>${m}</span><span class="radio">${ic('check',14)}</span></button>`).join('')}</div><div class="row g10">${btn('ghost','Annulla',null,'close')}${btn('pri grow1','Invia segnalazione','flag','sendReport')}</div>`}),
+exitGroup:p=>{const g=grp(p.gid),c=isComm(g);return confirmDef({icon:'logout',title:c?'Uscire dalla community?':'Uscire dal gruppo?',body:c?'Non vedrai più le sue tappe. Potrai rientrare con il codice.':'Non vedrai più le sue tappe. Per rientrare serve una nuova approvazione.',cta:'Esci',ok(){leave(g);toast('Sei uscito da '+g.name)}})},
+delGroup:p=>{const g=grp(p.gid);return confirmDef({icon:'trash',title:'Eliminare il gruppo?',body:`Tappe e membri di ${esc(g.name)} verranno rimossi. Non si può annullare.`,cta:'Elimina',ok(){leave(g);toast('Gruppo eliminato')}})},
+communities:()=>({handle:true,html:head('Cerca community')+`<div class="inp">${ic('search')}<input data-csearch placeholder="Es. Catania, eventi, food…" autocomplete="off"></div><div class="mlist reslist"></div>`,init:el=>drawCommunities(el,'')}),
+emoji:p=>({handle:true,html:head('Scegli emoji')+`<div class="egrid">${['🏖️','🍕','🎉','🎵','🚗','✈️','⛰️','🍷','🍦','📸','🏛️','⚽','🎨','🌋','🛶','🎭','🍣','🏕️','🌅','❤️'].map(e=>`<button data-act="pickEmoji" data-e="${e}">${e}</button>`).join('')}</div>`}),
 join:()=>({html:head('Unisciti a un gruppo')+`<p class="lead">Inserisci il codice di 6 caratteri che ti ha condiviso l’admin del gruppo.</p><div class="codein">${'<input class="code-in" maxlength="1" autocomplete="off" aria-label="Carattere del codice">'.repeat(6)}</div><p class="hint">${ic('info',14)}Puoi anche aprire direttamente il link di invito.</p>`+btn('pri full','Unisciti','users','join')}),
-newGroup:()=>({init:el=>{el._type='amici';el._vis='priv';el._until=null},html:head('Nuovo gruppo')+`<div class="field"><span>Icona del gruppo</span><div class="picks">${[['users','#ff6a1f'],['heart','#ec4899'],['food','#f5a524'],['esplora','#10b3a3'],['movida','#8b5cf6']].map(([i,c],n)=>`<button class="gpick ${n?'':'on'}" data-act="gpick" data-i="${i}" data-c="${c}" style="--c:${c}" aria-label="Icona ${i}">${ic(i,20)}</button>`).join('')}</div></div>`+
+newGroup:()=>({init:el=>{el._type='amici';el._vis='priv';el._until=null},html:head('Nuovo gruppo')+`<div class="field"><span>Icona del gruppo</span><div class="picks">${[['users','#ff6a1f'],['heart','#ec4899'],['food','#f5a524'],['esplora','#10b3a3'],['movida','#8b5cf6']].map(([i,c],n)=>`<button class="gpick ${n?'':'on'}" data-act="gpick" data-i="${i}" data-c="${c}" style="--c:${c}" aria-label="Icona ${i}">${ic(i,20)}</button>`).join('')}<button class="gpick more" data-act="open" data-s="emoji" aria-label="Scegli un’emoji">${ic('plus',20)}</button></div></div>`+
   field('Nome del gruppo','name','','Es. Amici di Roma, Famiglia…')+field('Descrizione (facoltativa)','desc','','Descrivi il gruppo…',null,true)+
-  `<div class="field"><span>Tipo di gruppo</span><div class="tcards"><button class="opt on" data-act="gtype" data-t="amici">${ic('users',20)}<b>Amici</b><small>Tutti possono creare e gestire le tappe.</small><span class="radio">${ic('check',14)}</span></button><button class="opt" data-act="gtype" data-t="community">${ic('globe',20)}<b>Community</b><small>Pubblica. Per strutture, locali ed eventi.</small><span class="radio">${ic('check',14)}</span></button></div></div>
+  `<div class="field"><span>Tipo di gruppo</span><div class="tcards"><button class="opt on" data-act="gtype" data-t="amici">${ic('users',20)}<b>Amici</b><small>Tutti possono creare e gestire le tappe.</small><span class="radio">${ic('check',14)}</span></button><button class="opt" data-act="gtype" data-t="community">${ic('globe',20)}<b>Community</b><small>Pubblica o privata. Per strutture, locali ed eventi.</small><span class="radio">${ic('check',14)}</span></button></div></div>
   <div class="field"><span>Visibilità</span><div class="seg vis"><button data-act="vis" data-v="priv">${ic('lock',15)}Privato</button><button data-act="vis" data-v="pub">${ic('globe',15)}Pubblico</button></div><p class="hint" data-vishint style="margin-top:2px">${ic('lock',14)}Solo chi ha il codice invito può entrare, dopo la tua approvazione.</p></div>`+
   fold('who',`<div class="field"><span>Chi può pubblicare</span><div class="opts2"><button class="opt on" data-act="opt" data-w="admins"><span class="tx"><b>Solo admin</b><small>Bacheca ufficiale: pubblicano solo gli admin.</small></span><span class="radio">${ic('check',14)}</span></button><button class="opt" data-act="opt" data-w="all"><span class="tx"><b>Tutti i membri</b><small>Bacheca aperta: ognuno aggiunge le sue tappe.</small></span><span class="radio">${ic('check',14)}</span></button></div></div>`)+
   `<div class="togrow"><span class="xbtn" style="background:var(--white)">${ic('clock')}</span><div class="tx"><b>Accesso a tempo</b><small>Utile per hotel e B&amp;B: i membri escono a scadenza</small></div><button class="switch" data-act="switch" aria-label="Accesso a tempo" aria-pressed="false"></button></div>`+
@@ -145,7 +211,6 @@ newGroup:()=>({init:el=>{el._type='amici';el._vis='priv';el._until=null},html:he
   `<div class="stick">`+btn('pri full','Crea gruppo','plus','newGroupOk')+`</div>`}),
 delCommunity:p=>({html:`<h2>Eliminare la community?</h2><p class="lead">Una community non si elimina subito: invia la richiesta e il team la valuta.</p>`+field('Motivo della richiesta','reason','','Es. l’evento è terminato…',null,true)+`<div style="display:grid;gap:10px">${btn('pri full','Invia richiesta',null,'sendDelReq')}${btn('cream full','Annulla',null,'close')}</div>`}),
 delReview:()=>({html:`<div class="cf"><span class="cftile ok">${ic('clock',28)}</span><h2>Richiesta in valutazione</h2><p>La community resta attiva finché il team Pathemu non risponde. Riceverai una notifica.</p></div>${btn('pri full','Ho capito',null,'close')}`}),
-modList:()=>({html:head('Moderazione eventi')+`<p class="lead">Come admin puoi modificare gli eventi di tutti.</p><div class="reslist">${S.events.filter(visibleAny).map(e=>`<button class="res" data-act="modEdit" data-id="${e.id}" style="--c:${CATS[e.cat].c}"><span class="t">${ic(e.cat,20)}</span><span><b>${esc(e.t)}</b><small>da ${esc(e.by)} · ${esc(e.addr.split(',').slice(0,2).join(','))}</small></span></button>`).join('')}</div>`}),
 unknownPlace:()=>({center:true,html:`<h2>Luogo non registrato</h2><p class="lead">Non è ancora su Pathemu. Scrivi l’indirizzo e aggiungilo come nuova tappa.</p>`+field('Indirizzo','addr','','Via, numero civico, città…')+`<div style="display:grid;gap:10px">${btn('pri full','Continua',null,'placeNext')}${btn('cream full','Annulla',null,'close')}</div>`}),
 forgot:()=>({html:head('Password dimenticata?')+`<p class="lead">Inserisci l’email del tuo account: ti mandiamo un link per scegliere una nuova password.</p>`+field('Email','mail','','nome@email.com','mail')+btn('pri full','Invia link di reset','mail','sendReset')}),
 delAccount:()=>confirmDef({icon:'trash',title:'Eliminare l’account?',body:'Il tuo account e tutti i dati associati verranno eliminati in modo permanente.',cta:'Elimina account',ok(){closeAll();A.logout()}}),
@@ -155,6 +220,7 @@ search:()=>({html:head('Cerca')+`<div class="inp">${ic('search')}<input data-sea
 /* ---------- motore schede ---------- */
 const stack=[];let SC=1;
 function openSheet(name,p={}){
+  stack.forEach(x=>setBar(x,false));
   const def=SHEETS[name](p),el=document.createElement('section');
   el.className='sheet fresh'+(def.center?' center':'');el._p=p;el._name=name;el._modal=def.modal!==false;el._ok=def.ok;
   el.innerHTML=(def.handle?'<div class="handle grab"><i></i></div>':'')+`<div class="sbody ${def.nopad?'nopad':''}">${def.html}</div>`+(def.extra||'');
@@ -195,14 +261,17 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 /* ---------- pagine ---------- */
 const pstack=[];
 const PAGES={
-groups:()=>`<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>I miei gruppi</h1><p>Gestisci le mappe condivise</p></div></header>
+groups:()=>{const a=grp(),n=gEvents(a).length,sub=a.personal?'Mappa attiva':isComm(a)?'Community attiva':'Gruppo attivo';
+  const title=`<h1><span class="clip">${esc(a.name)}</span>${crown(a)}</h1><p>${sub} · ${isComm(a)?a.members.length+' membri':n+' tappe'}</p>`;
+  return `<header class="phead ghead"><button class="bbtn" data-act="toMap" aria-label="Torna alla mappa">${ic('back')}</button>${a.personal?`<div class="gtitle">${title}</div>`:`<button class="gtitle" data-act="open" data-s="groupDetail" data-gid="${a.id}">${title}</button><button class="hbtn" data-act="open" data-s="groupDetail" data-gid="${a.id}" aria-label="Informazioni">${ic('info',19)}</button>`}<button class="hbtn plusb" data-act="open" data-s="newGroup" aria-label="Crea gruppo">${ic('plus',20)}</button></header>
   <div class="pscroll">
-  <div class="card ucard"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="page" data-p="profile" aria-label="Apri il tuo profilo">${avatar('fnc_fabio')}<div class="tx"><b>fnc_fabio</b><small>Il tuo profilo</small></div></button><button class="mini" data-act="page" data-p="settings">${ic('settings',15)}Impostazioni</button><button class="mini red" data-act="logout" aria-label="Esci">${ic('logout',16)}</button></div>
-  <button class="card gcard" data-act="page" data-p="favs"><span class="gicon" style="background:var(--tint);color:var(--or)">${ic('heart',24)}</span><span class="gtx"><b>Preferiti</b><small>${S.favs.size} ${S.favs.size===1?'evento salvato':'eventi salvati'}</small></span>${ic('chevR',20)}</button>
-  <div class="lbl">LE TUE MAPPE</div>
-  ${S.groups.map(g=>{const on=g.id===S.group;return `<button class="card gcard ${on?'on':''}" data-act="group" data-id="${g.id}">${gicon(g)}<span class="gtx"><b>${esc(g.name)}${g.admin?`<i class="crown">${ic('crown',14)}</i>`:''}</b><span class="row g8 wrap">${on?badge('ATTIVO','ok'):g.personal?badge('PERSONALE','per'):''}${g.personal?'':badge(g.vis==='pub'?'PUBBLICO':'PRIVATO','neu')}${g.until?badge('FINO AL '+fmtD(g.until).toUpperCase(),'neu'):''}<small>${g.tappe} tappe${g.members?' · '+(g.count||g.members.length)+' membri':''}</small></span>${on&&g.code?`<span class="row g8 codeline">${ic('link',13)}<em>${g.code}</em><span class="avs">${g.members.slice(0,5).map(m=>avatar(m,'s')).join('')}</span></span>`:''}</span>${ic('chevR',20)}</button>`}).join('')}
+  <div class="card ucard"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="page" data-p="profile" aria-label="Apri il tuo profilo">${avatar(ME)}<div class="tx"><b>${ME}</b><small>Profilo e ranking</small></div></button><button class="mini" data-act="page" data-p="settings">${ic('settings',15)}Impostazioni</button><button class="mini red" data-act="logout" aria-label="Esci">${ic('logout',16)}</button></div>
+  <button class="card gcard" data-act="allFavs"><span class="gicon sm" style="background:var(--tint);color:var(--or)">${ic('heart',20)}</span><span class="gtx"><b>Preferiti</b><small>Eventi salvati in tutti i gruppi</small></span>${ic('chevR',20)}</button>
+  <div class="seg og three p${['all','g','c'].indexOf(S.gfilter)}"><button data-act="gfilter" data-v="all">Tutti</button><button data-act="gfilter" data-v="g">Gruppi</button><button data-act="gfilter" data-v="c">Community</button></div>
+  <div class="glist">${groupCards()}</div>
   <button class="dashed" data-act="open" data-s="join">${ic('plus')}Unisciti a un gruppo esistente</button>
-  </div><button class="fab pagefab" data-act="open" data-s="newGroup" aria-label="Crea gruppo">${ic('plus',28)}</button>`,
+  <button class="dashed" data-act="open" data-s="communities">${ic('search')}Cerca tutte le community</button>
+  </div>`},
 settings:()=>{const perm=(k,icon,t,d,w,cta)=>`<div class="card scard"><span class="t">${ic(icon,20)}</span><div class="tx"><h2>${t}${S[k]?badge('ATTIVO','ok'):badge('NEGATO','no')}</h2><p>${d}</p>${S[k]?'':`<div class="warn">${ic('info',15)}<span>${w}</span></div><button class="btn sec sm" data-act="perm" data-k="${k}">${ic(icon,16)}${cta}</button>`}</div></div>`;
   return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Impostazioni</h1><p>Permessi e preferenze</p></div></header><div class="pscroll">
   <div class="lbl">PREFERENZE APP</div>
@@ -214,29 +283,15 @@ settings:()=>{const perm=(k,icon,t,d,w,cta)=>`<div class="card scard"><span clas
   <div class="card scard"><span class="t" style="background:#efe9ff;color:#8b5cf6">${ic('ban',20)}</span><div class="tx"><h2>Utenti bloccati</h2><p>${S.blocked.length?`Hai bloccato ${S.blocked.map(esc).join(', ')}. Vuoi sbloccarli tutti?`:'Non hai bloccato nessun utente.'}</p>${S.blocked.length?`<button class="btn ghost sm" data-act="unblock">Svuota lista bloccati</button>`:''}</div></div>
   <div class="lbl">AVANZATE</div>
   <div class="card scard"><span class="t" style="background:var(--redp);color:var(--red)">${ic('user',20)}</span><div class="tx"><h2>Account</h2><p>Elimina permanentemente il tuo account e tutti i dati associati.</p><button class="btn danger sm" data-act="open" data-s="delAccount">${ic('trash',16)}Elimina account</button></div></div></div>`},
-favs:()=>{const all=S.favScope==='all',cat=S.favCat,mine=S.events.filter(e=>S.favs.has(e.id)&&visibleAny(e)&&(cat==='all'||e.cat===cat)),other=all?OTHERFAVS.filter(e=>cat==='all'||e.cat===cat):[],n=mine.length+other.length;
-  const row=e=>`<div class="card fcard" style="--c:${CATS[e.cat].c}"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="${e.id?'goEvent':'soon'}" data-id="${e.id||''}" data-m="${e.g?'Apri il gruppo “'+esc(e.g)+'” per vederlo':''}"><span class="t">${ic(e.cat,24)}</span><span class="tx"><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small><em>${CATS[e.cat].n.toUpperCase()}${e.g?' · '+esc(e.g).toUpperCase():''}</em></span></button>${e.id?`<button class="rbtn fav on" data-act="unfav" data-id="${e.id}" aria-label="Rimuovi dai preferiti">${ic('heart')}</button>`:`<span class="rbtn fav on" style="pointer-events:none">${ic('heart')}</span>`}</div>`;
+favs:()=>{const all=S.favScope==='all',cat=S.favCat,l=S.events.filter(e=>S.favs.has(e.id)&&visibleAny(e)&&grp(e.gid)&&(all||e.gid===S.group)&&(cat==='all'||e.cat===cat)),n=l.length;
+  const row=e=>`<div class="card fcard" style="--c:${CATS[e.cat].c}"><button class="row g12 grow1" style="min-width:0;text-align:left" data-act="goEvent" data-id="${e.id}"><span class="t">${ic(e.cat,24)}</span><span class="tx"><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small><em>${CATS[e.cat].n.toUpperCase()} · ${esc(grp(e.gid).name).toUpperCase()}</em></span></button><button class="rbtn fav on" data-act="unfav" data-id="${e.id}" aria-label="Rimuovi dai preferiti">${ic('heart')}</button></div>`;
   return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Preferiti</h1><p>${all?'Salvati in tutti i gruppi':'Salvati nel gruppo attivo · '+esc(grp().name)}</p></div></header><div class="pscroll">
   <div class="seg og ${all?'b':''}"><button data-act="favScope" data-v="group">${esc(grp().name)} · attivo</button><button data-act="favScope" data-v="all">Tutti i gruppi</button></div>
   <div class="fchips">${[['all','Tutti','#1e1510'],...['lavoro','popup','food','movida'].map(k=>[k,CATS[k].n,CATS[k].c])].map(([k,l,c])=>`<button class="chip ${cat===k?'on':''}" data-act="favCat" data-k="${k}" style="--c:${c}">${l}</button>`).join('')}</div>
-  ${n?`<div class="lbl">${n} ${n===1?'EVENTO SALVATO':'EVENTI SALVATI'}</div>`+mine.map(row).join('')+other.map(row).join(''):`<p class="empty">Nessun evento salvato.<br>Tocca il cuore nella scheda di un evento per ritrovarlo qui.</p>`}</div>`},
-community:p=>{const g=grp(p.gid),mark=(i,t,d,a)=>`<button class="card gcard" ${a}><span class="gicon" style="background:var(--tint);color:var(--or);border-radius:16px">${ic(i,22)}</span><span class="gtx"><b>${t}</b><small>${d}</small></span>${ic('chevR',20)}</button>`;
-  return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>${esc(g.name)}</h1><p>Community pubblica · ${g.count||g.members.length} membri</p></div></header><div class="pscroll">
-  <div class="card pin"><small class="k">FISSATO DALL’ADMIN</small><b>${esc(g.pin)}</b><small>Tieni premuto un messaggio per fissarlo in alto.</small></div>
-  ${mark('heart','Preferiti del gruppo',S.events.filter(e=>S.favs.has(e.id)).length+' tappe salvate in questa community','data-act="favGroup" data-gid="'+g.id+'"')}
-  <div class="card who"><h3>Chi può pubblicare</h3><div class="seg ${g.who==='all'?'b':''}"><button data-act="who" data-gid="${g.id}" data-v="admins">Solo admin</button><button data-act="who" data-gid="${g.id}" data-v="all">Tutti i membri</button></div></div>
-  ${mark('pencil','Moderazione eventi','Come admin puoi modificare gli eventi di tutti','data-act="open" data-s="modList"')}
-  ${mark('crown','Admin e ruoli','Nomina altri admin tra i membri','data-act="page" data-p="roles" data-gid="'+g.id+'"')}
-  ${g.delReq?`<div class="softrow wait">${ic('clock',16)}Richiesta di eliminazione in valutazione</div>`:`<button class="btn danger full" data-act="open" data-s="delCommunity" data-gid="${g.id}">Richiedi eliminazione community</button>`}
-  <p class="hint c">La richiesta viene valutata dal team Pathemu.</p></div>`},
-roles:p=>{const g=grp(p.gid),role=m=>m==='fnc_fabio'?'creator':g.admins?.[m]?'admin':'member';
-  return `<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Admin e ruoli</h1><p>${g.type==='community'?esc(g.name):esc(g.name)+' · gruppo '+(g.vis==='pub'?'pubblico':'privato')}</p></div></header><div class="pscroll">
-  <div class="lbl">MEMBRI</div>
-  ${(g.members||['fnc_fabio']).map(m=>{const r=role(m);return `<div class="card rrow">${avatar(m,r==='member'?'v':'')}<span class="tx"><b>${esc(m)}</b><small>${r==='creator'?'Tu · creatore':r==='admin'?'Admin dal '+g.admins[m]:'Membro'}</small></span>${r==='member'?`<button class="btn pri xs" data-act="makeAdmin" data-gid="${g.id}" data-m="${esc(m)}">Nomina admin</button>`:`<span class="rbadge">Admin</span>`}</div>`}).join('')}
-  <div class="infocard"><b>Se il gruppo resta senza admin</b><p>Il ruolo passa in automatico al membro con il ranking più alto. Il punteggio resta privato.</p></div></div>`},
+  ${n?`<div class="lbl">${n} ${n===1?'EVENTO SALVATO':'EVENTI SALVATI'}</div>`+l.map(row).join(''):`<p class="empty">Nessun evento salvato.<br>Tocca il cuore nella scheda di un evento per ritrovarlo qui.</p>`}</div>`},
 profile:()=>`<header class="phead"><button class="bbtn" data-act="back" aria-label="Indietro">${ic('back')}</button><div><h1>Il tuo profilo</h1><p>fnc_fabio</p></div></header><div class="pscroll">
   <div class="pavatar">${avatar('fnc_fabio','xl')}<h2>fnc_fabio</h2></div>
-  <div class="stats">${[[36,'tappe'],[S.groups.filter(g=>!g.personal).length,'gruppi'],[12,'preferiti']].map(([n,l])=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="stats">${[[S.events.filter(e=>e.by===ME).length,'tappe'],[S.groups.filter(g=>!g.personal).length,'gruppi'],[12,'preferiti']].map(([n,l])=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
   <div class="card rank"><small class="k">RANKING · VISIBILE SOLO A TE</small><h3>Livello 4 · Esploratore</h3><div class="bar"><i style="width:64%"></i></div><small>640 punti · ne mancano 360 al livello 5</small></div>
   <div class="lbl">COME CRESCE</div>
   ${[['Tappe pubblicate','+10 punti'],['Tappe salvate da altri','+5 punti'],['Partecipazione nei gruppi','+2 punti']].map(([a,b])=>`<div class="card rule"><span>${a}</span><b>${b}</b></div>`).join('')}
@@ -252,27 +307,38 @@ function popAll(){while(pstack.length)popPage()}
 function refreshPages(){pstack.forEach(el=>{const sc=$('.pscroll',el)?.scrollTop||0;el.innerHTML=PAGES[el._name](el._p);const n=$('.pscroll',el);if(n)n.scrollTop=sc})}
 
 /* ---------- mappa ---------- */
-const visible=e=>!S.blocked.includes(e.by)&&(S.filter==='all'||e.cat===S.filter||S.filters.find(f=>f.id===S.filter)?.cats.includes(e.cat));
+const visible=e=>visibleAny(e)&&(S.filter==='all'||e.cat===S.filter||S.filters.find(f=>f.id===S.filter)?.cats.includes(e.cat));
 function mkHtml(e){return `<svg class="pin" viewBox="0 0 44 54"><path d="M22 51.500C22 51.500 3.500 35 3.500 21.500a18.500 18.500 0 0 1 37 0C40.500 35 22 51.500 22 51.500z" fill="${CATS[e.cat].c}" stroke="#fff" stroke-width="2.500"/></svg>${ic(e.cat,19)}`}
 function addMarker(e){const b=document.createElement('button');b.className='mk off';b.dataset.act='marker';b.dataset.id=e.id;b.setAttribute('aria-label',e.t);b.style.left=e.x/4.12+'%';b.style.top=e.y/9.15+'%';b.innerHTML=mkHtml(e);$('#pan').append(b);return b}
 function applyFilter(){$$('.mk').forEach(m=>{const e=ev(m.dataset.id);m.classList.toggle('off',!S.shown||!e||!visible(e))});$('#fil').classList.toggle('on',S.filter!=='all')}
-function removeEvent(id){const m=$(`.mk[data-id="${id}"]`);S.events=S.events.filter(e=>e.id!=id);S.favs.delete(+id);if(m){m.classList.add('off');setTimeout(()=>m.remove(),500)}refreshPages()}
-function updateSw(){$('#sw').innerHTML=`<span class="av">${ic(grp().icon,20)}</span><span><small>GRUPPO ATTIVO</small><b>${esc(grp().name)}</b></span>${ic('chevD',16)}`}
+function removeEvent(id){const m=$(`.mk[data-id="${id}"]`);S.events=S.events.filter(e=>e.id!=id);S.favs.delete(+id);if(m){m.classList.add('off');setTimeout(()=>m.remove(),500)}refreshAll()}
+function renderMarkers(){$$('.mk').forEach(m=>m.remove());S.events.filter(e=>e.gid===S.group).slice(0,9).forEach(addMarker);void $('#pan').offsetHeight;applyFilter()}
+function setGroup(id){if(id===S.group)return;S.group=id;updateSw();renderMarkers()}
+function groupCards(){const f=S.gfilter,l=S.groups.filter(g=>g.id!==S.group&&(f==='all'||(f==='c')===isComm(g)));
+  return l.map(g=>`<button class="card gcard" data-act="group" data-id="${g.id}">${gicon(g)}<span class="gtx"><b>${esc(g.name)}${crown(g)}</b><span class="row g8 wrap">${g.personal?badge('PERSONALE','per'):isComm(g)?badge('COMMUNITY','neu'):g.until?badge('ACCESSO FINO AL '+fmtD(g.until).toUpperCase(),'neu'):badge(g.vis==='pub'?'PUBBLICO':'PRIVATO','neu')}<small>${isComm(g)?g.members.length+' membri':gEvents(g).length+' tappe'}</small></span></span>${ic('chevR',20)}</button>`).join('')||'<p class="empty slim">Nessun altro elemento in questo filtro.</p>'}
+function drawMembers(el,q){const g=grp(el._p.gid),l=ordered(g).filter(m=>m.toLowerCase().includes(q.trim().toLowerCase()));$('.reslist',el).innerHTML=l.slice(0,40).map(m=>memberRow(g,m)).join('')||`<p class="empty slim">Nessun membro trovato.</p>`}
+const PUBLIC=[{n:'Lineri Eventi',m:128},{n:'Catania Food Lovers',m:342},{n:'Ortigia Live',m:96}];
+function drawCommunities(el,q){const l=PUBLIC.filter(c=>c.n.toLowerCase().includes(q.trim().toLowerCase()));$('.reslist',el).innerHTML=l.map(c=>{const g=S.groups.find(x=>x.name===c.n);return `<button class="card gcard" data-act="openCommunity" data-n="${c.n}">${gicon(g||{col:['#10b3a3','#3b82f6'],icon:'heart'},'sm')}<span class="gtx"><b>${c.n}</b><small>${g?g.members.length:c.m} membri · ${g?'ne fai parte':'tocca per unirti'}</small></span>${ic(g?'chevR':'plus',20)}</button>`}).join('')||`<p class="empty slim">Nessuna community trovata.</p>`}
+function dropMember(g,m){g.members=g.members.filter(x=>x!==m);g.active?.delete(m);delete g.admins?.[m]}
+function leave(g){(S.left=S.left||[]).push(g);S.groups=S.groups.filter(x=>x!==g);closeAll();if(S.group===g.id){S.group='g1';updateSw();renderMarkers()}refreshPages()}
+function refreshAll(){stack.forEach(s=>{if(['groupDetail','members','events'].includes(s._name)&&grp(s._p.gid)){const sb=$('.sbody',s),y=sb.scrollTop;refreshSheet(s);sb.scrollTop=y}else if(s._name==='msearch')drawMembers(s,$('input',s).value)});refreshPages()}
+function updateSw(){$('#sw').innerHTML=`<span class="av">${grp().emoji||ic(grp().icon,20)}</span><span><small>${isComm(grp())?'COMMUNITY ATTIVA':grp().personal?'MAPPA ATTIVA':'GRUPPO ATTIVO'}</small><b>${esc(grp().name)}</b></span>${ic('chevD',16)}`}
 function renderMenu(){
   const row=(id,icon,label,c)=>`<button class="voce ${S.filter===id?'on':''}" data-act="setFilter" data-f="${id}" style="--c:${c}"><span class="t">${ic(icon,17)}</span>${esc(label)}<span class="ck">${ic('check',16)}</span></button>`;
   $('#menu').innerHTML=`<header><span>FILTRA PER</span><button data-act="editFilters">${ic('pencil',13)}Modifica</button></header>`+row('all','layers','Tutti','#ff6a1f')+Object.entries(CATS).map(([k,c])=>row(k,k,c.n,c.c)).join('')+S.filters.map(f=>row(f.id,'sliders',f.name,'#1e1510')).join('')+`<hr><button class="voce" data-act="newFilter" style="--c:#ee5410;color:var(--or2)"><span class="t">${ic('plus',17)}</span>Crea filtro</button>`;
+  const kids=[...$('#menu').children];kids.forEach((x,k)=>x.style.setProperty('--i',kids.length-1-k));
 }
-function openEvent(id){const e=ev(id);if(!e)return;if(!visible(e)){S.filter='all';applyFilter();renderMenu()}closeAll();openSheet('event',{id:e.id})}
+function openEvent(id){const e=ev(id);if(!e||!grp(e.gid))return;setGroup(e.gid);if(!$(`.mk[data-id="${e.id}"]`)){addMarker(e);void $('#pan').offsetHeight}applyFilter();if(!visible(e)){S.filter='all';applyFilter();renderMenu()}closeAll();openSheet('event',{id:e.id})}
 function drawCal(el,dir=0){
   const v=el._v,first=(new Date(v.y,v.m,1).getDay()+6)%7,n=new Date(v.y,v.m+1,0).getDate(),td=iso(new Date());let cells='<span></span>'.repeat(first);
   for(let d=1;d<=n;d++){const s=`${v.y}-${pad(v.m+1)}-${pad(d)}`;cells+=`<button class="day ${s===v.sel?'sel':''} ${s===td?'today':''}" ${s<td?'disabled':''} data-act="day" data-d="${s}">${d}</button>`}
   $('.cal',el).innerHTML=`<div class="row between"><button class="xbtn" data-act="calNav" data-d="-1" aria-label="Mese precedente">${ic('back')}</button><b class="month">${MESI[v.m]} ${v.y}</b><button class="xbtn" data-act="calNav" data-d="1" aria-label="Mese successivo">${ic('chevR')}</button></div><div class="wd">${[...'LMMGVSD'].map(x=>`<span>${x}</span>`).join('')}</div><div class="days ${dir>0?'sl':dir<0?'sr':''}">${cells}</div>`;
 }
-function drawResults(el,q){const ql=q.toLowerCase(),list=S.events.filter(e=>visibleAny(e)&&(e.t+' '+e.addr+' '+CATS[e.cat].n).toLowerCase().includes(ql)),places=q.trim()?PLACES.filter(x=>(x.n+' '+x.c).toLowerCase().includes(ql)):[];
+function drawResults(el,q){const ql=q.toLowerCase(),list=S.events.filter(e=>e.gid===S.group&&visibleAny(e)&&(e.t+' '+e.addr+' '+CATS[e.cat].n).toLowerCase().includes(ql)),places=q.trim()?PLACES.filter(x=>(x.n+' '+x.c).toLowerCase().includes(ql)):[];
   const evs=list.map(e=>`<button class="res" data-act="goEvent" data-id="${e.id}" style="--c:${CATS[e.cat].c}"><span class="t">${ic(e.cat,20)}</span><span><b>${esc(e.t)}</b><small>${esc(e.addr.split(',').slice(0,2).join(','))} · ${e.km} km</small></span></button>`).join('');
   const pl=places.map(x=>`<div class="res place"><span><b>${x.n}</b><small>${x.c} · ${x.km} km</small></span><button class="plus" data-act="addPlace" data-n="${x.n}" data-a="${x.n}, ${x.c}" aria-label="Aggiungi ${x.n}">${ic('plus',22)}</button></div>`).join('');
   $('.reslist',el).innerHTML=(places.length&&list.length?`<div class="lbl" style="margin:6px 0">LUOGHI</div>`+pl+`<div class="lbl" style="margin:14px 0 6px">I TUOI EVENTI</div>`+evs:pl+evs)||`<p class="empty" style="padding:40px 10px">Nessun risultato per “${esc(q)}”.</p>`}
-const visibleAny=e=>!S.blocked.includes(e.by);
+const visibleAny=e=>!S.blocked.includes(e.by)&&published(e);
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('in'),2400)}
 const shake=el=>{el.classList.remove('shake');el.offsetHeight;el.classList.add('shake');$('input,textarea',el)?.focus({preventScroll:true})};
 const ctx=t=>t.closest('.sheet')?._p||stack.at(-1)?._p||{};
@@ -280,9 +346,9 @@ const val=(sh,n)=>$(`[name="${n}"]`,sh)?.value.trim()||'';
 
 /* ---------- nuovo gruppo: visibilità e scadenza ---------- */
 function setVis(sh){
-  const comm=sh._type==='community',v=comm?'pub':sh._vis,seg=$('.seg.vis',sh);
-  seg.classList.toggle('b',v==='pub');seg.classList.toggle('locked',comm);$('[data-fold="who"]',sh).classList.toggle('open',comm);$('.stick .btn span',sh).textContent=comm?'Crea community':'Crea gruppo';
-  $('[data-vishint]',sh).innerHTML=comm?`${ic('lock',14)}Le community sono sempre pubbliche.`:v==='pub'?`${ic('globe',14)}Il gruppo è visibile a tutti e chiunque può unirsi.`:`${ic('lock',14)}Solo chi ha il codice invito può entrare, dopo la tua approvazione.`;
+  const comm=sh._type==='community',v=sh._vis,seg=$('.seg.vis',sh);
+  seg.classList.toggle('b',v==='pub');$('[data-fold="who"]',sh).classList.toggle('open',comm);$('.stick .btn span',sh).textContent=comm?'Crea community':'Crea gruppo';
+  $('[data-vishint]',sh).innerHTML=v==='pub'?`${ic('globe',14)}${comm?'Chiunque può trovare la community e unirsi.':'Il gruppo è visibile a tutti e chiunque può unirsi.'}`:`${ic('lock',14)}${comm?'Si entra solo dopo l’approvazione di un admin.':'Solo chi ha il codice invito può entrare, dopo la tua approvazione.'}`;
 }
 function setUntil(sh,d,chip){
   sh._until=d;const sb=$('.sbody',sh);setTimeout(()=>sb.scrollTo({top:sb.scrollHeight,behavior:'smooth'}),80);
@@ -300,9 +366,18 @@ forgotOrLogin(){$('#ltabs').classList.contains('b')?A.tab({dataset:{t:'in'}}):op
 sendReset(t){const sh=t.closest('.sheet');if(!val(sh,'mail').includes('@'))return shake($('.inp',sh));closeSheet();toast('Link inviato. Controlla la tua email.')},
 close(){closeSheet()},
 scrim(){closeSheet()},
-open(t){const s=t.dataset.s,p={...ctx(t)};if(t.dataset.gid)p.gid=t.dataset.gid;$('#menu').classList.remove('in');openSheet(s,p)},
+open(t){const s=t.dataset.s,p={...ctx(t)};if(t.dataset.gid)p.gid=t.dataset.gid;if(s==='add'&&!canPublish(grp()))return toast('In questa community pubblicano solo gli admin');$('#menu').classList.remove('in');openSheet(s,p)},
 page(t){$('#menu').classList.remove('in');closeAll();pushPage(t.dataset.p,{gid:t.dataset.gid})},
 back(){popPage()},
+toMap(){closeAll();popAll()},
+allFavs(){S.favScope='all';S.favCat='all';pushPage('favs')},
+gfilter(t){S.gfilter=t.dataset.v;const s=t.parentElement;s.classList.remove('p0','p1','p2');s.classList.add('p'+['all','g','c'].indexOf(S.gfilter));$('.glist',s.closest('.page')).innerHTML=groupCards()},
+member(t){openSheet('member',{gid:t.dataset.gid,m:t.dataset.m})},
+kick(t){const p=t.closest('.sheet')._p,g=grp(p.gid);dropMember(g,p.m);closeSheet();refreshAll();toast(`${p.m} è stato rimosso`)},
+editEv(t){openSheet('edit',{id:t.dataset.id})},
+gvis(t){const sh=t.closest('.sheet'),g=grp(sh._p.gid);if(g.vis===t.dataset.v)return;g.vis=t.dataset.v;t.parentElement.classList.toggle('b',g.vis==='priv');setTimeout(refreshAll,420)},
+openCommunity(t){const n=t.dataset.n;let g=S.groups.find(x=>x.name===n)||(S.left||[]).find(x=>x.name===n&&x.type==='community');if(g&&!S.groups.includes(g)){g.admin=false;S.groups.push(g);toast('Ti sei unito a '+n)}if(!g){const l=popolo(['giulia.s',ME],96);g={id:'g'+S.nid++,name:n,icon:'heart',col:['#10b3a3','#3b82f6'],type:'community',vis:'pub',members:l,active:new Set(l.slice(0,2)),code:'ORT5LV',who:'admins',admins:{'giulia.s':'1 set'}};S.groups.push(g);toast('Ti sei unito a '+n)}closeAll();setGroup(g.id);refreshPages()},
+pickEmoji(t){closeSheet();const sh=stack.at(-1),b=$('.gpick.more',sh);sh._emoji=t.dataset.e;b.textContent=t.dataset.e;$$('.gpick',sh).forEach(g=>g.classList.toggle('on',g===b))},
 mapTap(){$('#menu').classList.remove('in');if(stack.at(-1)?._name==='event')closeAll()},
 marker(t){$('#menu').classList.remove('in');if(stack.at(-1)?._p.id==t.dataset.id)return;openEvent(t.dataset.id)},
 locate(){closeAll();const m=$('#me');m.classList.remove('ping');m.offsetHeight;m.classList.add('ping')},
@@ -322,22 +397,22 @@ dlOk(t){const sh=t.closest('.sheet');if(!sh._v.sel)return shake($('.days',sh));s
 dlClear(t){t.closest('.sheet')._p.onSet(null);closeSheet()},
 saveEdit(t){const sh=t.closest('.sheet'),e=ev(sh._p.id),title=val(sh,'title');if(!title)return shake($('.inp',sh));
   e.t=title;e.cat=$('.chip.on',sh).dataset.cat;e.note=val(sh,'note');e.link=val(sh,'link').replace(/^https?:\/\/(www\.)?/,'');e.deadline=sh._dl;
-  const m=$(`.mk[data-id="${e.id}"]`);if(m)m.innerHTML=mkHtml(e);closeSheet();refreshSheet(stack.at(-1));applyFilter();refreshPages();toast('Modifiche salvate')},
-create(t){const sh=t.closest('.sheet'),title=val(sh,'title');if(!title)return shake($('.inp',sh));
-  const e={id:S.nid++,t:title,cat:$('.chip.on',sh).dataset.cat,x:70+Math.random()*190,y:230+Math.random()*420,addr:val(sh,'addr')||'Lineri, Misterbianco CT',km:(0.5+Math.random()*2).toFixed(1).replace('.',','),by:'fnc_fabio',note:val(sh,'note'),link:val(sh,'link').replace(/^https?:\/\/(www\.)?/,''),deadline:sh._dl};
+  const m=$(`.mk[data-id="${e.id}"]`);if(m)m.innerHTML=mkHtml(e);closeSheet();if(stack.at(-1)?._name==='event')refreshSheet(stack.at(-1));applyFilter();refreshAll();toast('Modifiche salvate')},
+create(t){const sh=t.closest('.sheet'),title=val(sh,'title');if(!title)return shake($('.inp',sh));if(!canPublish(grp()))return toast('In questa community pubblicano solo gli admin');
+  const e={id:S.nid++,gid:S.group,t:title,cat:$('.chip.on',sh).dataset.cat,x:70+Math.random()*190,y:230+Math.random()*420,addr:val(sh,'addr')||'Lineri, Misterbianco CT',km:(0.5+Math.random()*2).toFixed(1).replace('.',','),by:ME,note:val(sh,'note'),link:val(sh,'link').replace(/^https?:\/\/(www\.)?/,''),deadline:sh._dl};
   S.events.push(e);if(!visible(e)){S.filter='all';renderMenu()}closeAll();const m=addMarker(e);applyFilter();m.classList.add('off');setTimeout(()=>m.classList.remove('off'),350);toast('Evento creato')},
-copyHere(t){const o=$('.opt.on',t.closest('.sheet'));if(!o)return closeSheet();closeSheet();toast(`Copiato in “${grp(o.dataset.id).name}”`)},
+copyHere(t){const sh=t.closest('.sheet'),o=$('.opt.on',sh);if(!o)return closeSheet();S.events.push({...ev(sh._p.id),id:S.nid++,gid:o.dataset.id,by:ME});closeSheet();toast(`Copiato in “${grp(o.dataset.id).name}”`)},
 shareTo(t){if(t.dataset.l==='Copia link')return A.copyLink(t);closeSheet();toast(`Condiviso con ${t.dataset.l}`)},
 copyLink(t){const v=$('input[readonly]',t.closest('.sheet')).value;try{navigator.clipboard.writeText(v).catch(()=>{})}catch(e){}closeSheet();toast('Link copiato')},
 sendReport(t){const sh=t.closest('.sheet');if(!$('.opt.on',sh))return shake($('.opt',sh).parentElement);closeSheet();toast('Segnalazione inviata. Grazie!')},
 ok(t){t.closest('.sheet')._ok()},
-fav(t){const id=ctx(t).id,on=!S.favs.has(id);on?S.favs.add(id):S.favs.delete(id);t.classList.toggle('on',on);t.classList.remove('pop');t.offsetHeight;t.classList.add('pop');toast(on?'Salvato nei preferiti':'Rimosso dai preferiti')},
+fav(t){const id=ctx(t).id,on=!S.favs.has(id);on?S.favs.add(id):S.favs.delete(id);t.classList.toggle('on',on);t.classList.remove('pop');t.offsetHeight;if(on)t.classList.add('pop');toast(on?'Salvato nei preferiti':'Rimosso dai preferiti')},
 unfav(t){S.favs.delete(+t.dataset.id);refreshPages()},
-abar(t){$('.abar',t.closest('.sheet')).classList.toggle('open')},
-goEvent(t){const id=t.dataset.id;closeAll();popAll();setTimeout(()=>openEvent(id),pstack.length?0:260)},
-group(t){const id=t.dataset.id;if(id===S.group)return openSheet('groupDetail',{gid:id});S.group=id;updateSw();popAll();toast(`Mappa attiva: ${grp().name}`)},
+abar(t){const sh=t.closest('.sheet');setBar(sh,!$('.abar',sh).classList.contains('open'))},
+goEvent(t){const id=t.dataset.id,wait=pstack.length||stack.length?320:0;closeAll();popAll();setTimeout(()=>openEvent(id),wait)},
+group(t){setGroup(t.dataset.id);refreshPages();toast(`Mappa attiva: ${grp().name}`)},
 copyCode(t){const g=grp(ctx(t).gid);try{navigator.clipboard.writeText(g.code).catch(()=>{})}catch(e){}toast('Codice copiato')},
-regen(t){const sh=t.closest('.sheet'),g=grp(sh._p.gid);g.code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');const c=$('.code',sh);c.textContent=g.code;$('.c2',sh).textContent=g.code;c.classList.remove('flip');c.offsetHeight;c.classList.add('flip');refreshPages()},
+regen(t){const sh=t.closest('.sheet'),g=grp(sh._p.gid);g.code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');const c=$('.code',sh);c.textContent=g.code;$('.c2',sh).textContent=g.code;c.classList.remove('flip');c.offsetHeight;c.classList.add('flip')},
 join(t){const sh=t.closest('.sheet');if($$('.code-in',sh).map(i=>i.value).join('').length<6)return shake($('.codein',sh));closeSheet();toast('Richiesta inviata: entrerai dopo l’approvazione dell’admin')},
 gpick(t){$$('.gpick',t.parentElement).forEach(g=>g.classList.toggle('on',g===t))},
 gtype(t){const sh=t.closest('.sheet');$$('.tcards .opt',sh).forEach(o=>o.classList.toggle('on',o===t));sh._type=t.dataset.t;setVis(sh)},
@@ -345,28 +420,28 @@ vis(t){const sh=t.closest('.sheet');if(sh._type==='community')return;sh._vis=t.d
 switch(t){const sh=t.closest('.sheet'),on=t.classList.toggle('on'),f=$('[data-fold="until"]',sh);t.setAttribute('aria-pressed',on);if(f){f.classList.toggle('open',on);if(on)setTimeout(()=>{const sb=$('.sbody',sh);sb.scrollTo({top:sb.scrollHeight,behavior:'smooth'})},470)}},
 untilQuick(t){const sh=t.closest('.sheet'),d=new Date(),k=t.dataset.d;d.setDate(d.getDate()+(k==='wk'?((7-d.getDay())%7||7):+k));setUntil(sh,iso(d),t)},
 untilCustom(t){const sh=t.closest('.sheet');openSheet('deadline',{value:sh._until,title:'Scadenza accesso',hint:'Dopo questa data i membri escono dal gruppo.',onSet:d=>setUntil(sh,d,d?t:null)})},
-newGroupOk(t){const sh=t.closest('.sheet'),name=val(sh,'name');if(!name)return shake($$('.inp',sh)[0]);const timed=$('.switch',sh).classList.contains('on');if(timed&&!sh._until){const f=$('[data-fold="until"]',sh);const sb=$('.sbody',sh);sb.scrollTo({top:sb.scrollHeight,behavior:'smooth'});shake($('.field',f));return toast('Scegli quando scade l’accesso')}const k=$('.gpick.on',sh);
-  S.groups.push({id:'g'+S.nid++,name,icon:k.dataset.i,col:[k.dataset.c,k.dataset.c],tappe:0,members:['fnc_fabio'],code:'NEW'+(100+Math.random()*900|0),admin:true,type:sh._type,vis:sh._type==='community'?'pub':sh._vis,until:timed?sh._until:null,admins:{},...(sh._type==='community'?{who:$('.opt.on[data-w]',sh)?.dataset.w||'admins',count:1,pin:'Scrivi qui un messaggio da fissare in alto.'}:{})});closeSheet();refreshPages();toast(`${sh._type==='community'?'Community':'Gruppo'} “${name}” creato`)},
+newGroupOk(t){const sh=t.closest('.sheet'),name=val(sh,'name');if(!name)return shake($$('.inp',sh)[0]);const timed=$('.switch',sh).classList.contains('on');if(timed&&!sh._until){const f=$('[data-fold="until"]',sh);const sb=$('.sbody',sh);sb.scrollTo({top:sb.scrollHeight,behavior:'smooth'});shake($('.field',f));return toast('Scegli quando scade l’accesso')}const k=$('.gpick.on',sh),em=k.classList.contains('more');
+  S.groups.push({id:'g'+S.nid++,name,icon:em?'users':k.dataset.i,emoji:em?sh._emoji:null,col:em?['#ffb547','#ff7a2f']:[k.dataset.c,k.dataset.c],members:[ME],active:new Set([ME]),code:'NEW'+(100+Math.random()*900|0),admin:true,type:sh._type,vis:sh._vis,until:timed?sh._until:null,admins:{},...(sh._type==='community'?{who:$('.opt.on[data-w]',sh)?.dataset.w||'admins',pin:'Scrivi qui un messaggio da fissare in alto.'}:{})});closeSheet();refreshPages();toast(`${sh._type==='community'?'Community':'Gruppo'} “${name}” ${sh._type==='community'?'creata':'creato'}`)},
 favScope(t){S.favScope=t.dataset.v;refreshPages()},
 favCat(t){S.favCat=t.dataset.k;refreshPages()},
-favGroup(t){const id=t.dataset.gid;if(id!==S.group){S.group=id;updateSw()}S.favScope='group';S.favCat='all';pushPage('favs')},
-who(t){const g=grp(t.dataset.gid);g.who=t.dataset.v;t.parentElement.classList.toggle('b',g.who==='all');toast(g.who==='all'?'Ora possono pubblicare tutti i membri':'Ora pubblicano solo gli admin')},
-makeAdmin(t){const g=grp(t.dataset.gid),d=new Date();g.admins=g.admins||{};g.admins[t.dataset.m]=d.getDate()+' '+MESI[d.getMonth()].slice(0,3).toLowerCase();refreshPages();toast(`${t.dataset.m} è ora admin`)},
-sendDelReq(t){const sh=t.closest('.sheet'),g=grp(sh._p.gid);if(!val(sh,'reason'))return shake($('.inp',sh));g.delReq=true;closeSheet();openSheet('delReview',{gid:g.id});refreshPages()},
-modEdit(t){openSheet('edit',{id:t.dataset.id})},
+who(t){const g=grp(t.closest('.sheet')._p.gid);if(g.who===t.dataset.v)return;g.who=t.dataset.v;t.parentElement.classList.toggle('b',g.who==='all');setTimeout(()=>{refreshAll();renderMarkers()},420);toast(g.who==='all'?'Ora possono pubblicare tutti i membri':'Ora pubblicano solo gli admin')},
+makeAdmin(t){const p=t.closest('.sheet')._p,g=grp(p.gid),d=new Date();g.admins=g.admins||{};g.admins[p.m]=d.getDate()+' '+MESI[d.getMonth()].slice(0,3).toLowerCase();closeSheet();refreshAll();toast(`${p.m} è ora admin`)},
+sendDelReq(t){const sh=t.closest('.sheet'),g=grp(sh._p.gid);if(!val(sh,'reason'))return shake($('.inp',sh));g.delReq=true;closeSheet();openSheet('delReview',{gid:g.id});refreshAll()},
 addPlace(t){closeAll();openSheet('add',{t:t.dataset.n,addr:t.dataset.a})},
 placeNext(t){const sh=t.closest('.sheet'),a=val(sh,'addr');if(!a)return shake($('.inp',sh));closeAll();openSheet('add',{addr:a})},
 perm(t){S[t.dataset.k]=true;refreshPages();toast(t.dataset.k==='notif'?'Notifiche attive':'Posizione attiva')},
 lang(t){S.lang=t.dataset.l;t.parentElement.classList.toggle('b',S.lang==='en')},
-unblock(){S.blocked=[];applyFilter();refreshPages();toast('Lista bloccati svuotata')},
+unblock(){S.blocked=[];applyFilter();refreshAll();toast('Lista bloccati svuotata')},
 soon(t){toast(`${t.dataset.m}: non incluso nel prototipo`)}
 };
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t,e)});
+document.addEventListener('click',e=>{if(!e.target.closest('.abar,.dots'))stack.forEach(x=>setBar(x,false));const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t,e)});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.matches('[data-search]'))drawResults(t.closest('.sheet'),t.value);
+  if(t.matches('[data-msearch]'))drawMembers(t.closest('.sheet'),t.value);
+  if(t.matches('[data-csearch]'))drawCommunities(t.closest('.sheet'),t.value);
   if(t.matches('.code-in')){t.value=t.value.toUpperCase();if(t.value)t.nextElementSibling?.focus()}});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(stack.length)closeSheet();else if($('#menu').classList.contains('in'))$('#menu').classList.remove('in');else popPage()}
+  if(e.key==='Escape'){if(setBar(stack.at(-1),false))return;if(stack.length)closeSheet();else if($('#menu').classList.contains('in'))$('#menu').classList.remove('in');else popPage()}
   if(e.key==='Backspace'&&e.target.matches?.('.code-in')&&!e.target.value)e.target.previousElementSibling?.focus();
   if(e.key==='Enter'&&e.target.closest?.('#login'))A.login()});
 
@@ -376,4 +451,4 @@ addEventListener('resize',fit);fit();
 $('#loc').innerHTML=ic('locate',22);$('#fil').innerHTML=ic('sliders',22);$('#add').innerHTML=ic('plus',28);
 $('#srch').innerHTML=ic('search',20)+'Cerca eventi, luoghi…';
 $('#lnameIcon').insertAdjacentHTML('afterbegin',ic('user'));$('#lmailIcon').insertAdjacentHTML('afterbegin',ic('mail'));$('#lpwIcon').insertAdjacentHTML('afterbegin',ic('lock'));
-S.events.forEach(addMarker);updateSw();renderMenu();
+renderMarkers();updateSw();renderMenu();

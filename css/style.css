@@ -221,8 +221,20 @@ button:active:not(.mk){transform:scale(.95)}
 .shots i:nth-child(2){background:linear-gradient(160deg,#fde2ef,#f6a5cb)}
 .shots i:nth-child(3){background:linear-gradient(160deg,#ffe9c2,#f5c46a)}
 .pill{height:29px;border-radius:15px;background:var(--cream);padding:0 10px;display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:12px;color:var(--body)}
-.abar{position:absolute;right:15px;top:-64px;height:52px;border-radius:26px;background:var(--white);box-shadow:0 8px 24px var(--sh2);display:flex;align-items:center;gap:8px;padding:0 6px;transform:scale(0);transform-origin:100% 100%;transition:transform .4s var(--ease)}
-.abar.open{transform:none}
+.abar{position:absolute;right:15px;top:-64px;box-sizing:border-box;width:52px;height:52px;overflow:hidden;border-radius:26px;background:var(--white);box-shadow:0 8px 24px var(--sh2);display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 6px;
+  transform:scale(0);transform-origin:calc(100% - 26px) 50%;visibility:hidden;
+  /* chiusura: prima le icone, poi la bolla torna cerchio, infine sparisce */
+  transition:width .32s cubic-bezier(.5,0,.2,1) .07s,transform .24s cubic-bezier(.5,0,.75,0) .34s,visibility 0s .58s}
+.abar.open{width:var(--w);transform:scale(1);visibility:visible;
+  /* apertura: nasce il cerchio a destra, poi si allunga verso sinistra */
+  transition:transform .34s var(--spring),width .5s cubic-bezier(.34,1.28,.5,1) .2s,visibility 0s}
+.abar>*{flex:none}
+.abar>.rbtn,.abar>i{transform:scale(0) rotate(-60deg);transition:transform .16s cubic-bezier(.5,0,.75,0) calc(var(--o)*18ms),background .25s}
+.abar.open>.rbtn,.abar.open>i{transform:none;transition:transform .42s var(--spring) calc(.1s + var(--i)*65ms),background .25s}
+.abar.open>.rbtn:active{transform:scale(.86);transition:transform .12s var(--ease)}
+.dots .ic{transition:transform .45s var(--spring)}
+.dots.on{background:var(--ink);color:var(--white)}
+.dots.on .ic{transform:rotate(90deg)}
 .abar i{width:1px;height:24px;background:var(--line)}
 .abar .rbtn.r{color:var(--red);background:var(--redp)}
 
@@ -367,3 +379,68 @@ button:active:not(.mk){transform:scale(.95)}
 .sheet.center.in{transform:translateY(-50%)}
 .sheet.center.in.under{transform:translateY(calc(-50% + 760px))}
 .sheet.center .sbody{padding:24px 20px 22px}
+
+/* ---------- gruppi e community: scheda unica ---------- */
+.ghead{gap:10px}
+.gtitle{min-width:0;margin-right:auto;text-align:left}
+.gtitle h1{display:flex;align-items:center;gap:6px;min-width:0;max-width:220px}
+.gtitle p{font-size:12.5px;color:var(--mute);font-weight:500}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hbtn{width:36px;height:36px;border-radius:18px;background:var(--cream);display:grid;place-items:center;flex:none}
+.hbtn.plusb{color:var(--or2)}
+.seg.three{grid-template-columns:1fr 1fr 1fr;flex:none}
+.seg.three::before{width:calc((100% - 8px)/3)}
+.seg.three.p1::before{transform:translateX(100%)}
+.seg.three.p2::before{transform:translateX(200%)}
+.seg.og.three button{color:var(--mute)}
+.seg.og.three.p0 button:nth-child(1),.seg.og.three.p1 button:nth-child(2),.seg.og.three.p2 button:nth-child(3){color:var(--white)}
+.glist{display:flex;flex-direction:column;gap:12px}
+.dashed{flex:none}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+.sec h3{margin:0;font:700 20px/1.25 var(--display);display:flex;align-items:baseline;gap:8px}
+.sec h3 span{font:600 13px var(--text);color:var(--mute)}
+.lens{color:var(--or2);margin-left:auto}
+.summary{font-size:12.5px;color:var(--mute);font-weight:500;margin-top:-8px}
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mlist.reslist{align-content:start}
+.sheet .member{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.member .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.member .tx b{font-weight:700;font-size:15px}
+.member .tx small{font-size:12px;color:var(--mute);font-weight:600}
+.member .tx small.on{color:var(--green)}
+.abadge{display:inline-flex;align-items:center;gap:5px;height:26px;border-radius:13px;padding:0 10px;background:#ffeeda;color:var(--or2);font-weight:700;font-size:12px}
+.setrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px}
+.setrow .t{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--tint);color:var(--or);flex:none}
+.setrow .tx{display:flex;flex-direction:column}
+.setrow small{font-size:12px;color:var(--mute);font-weight:500}
+.fcard.ev{padding:12px;border-radius:22px}
+.rbtn.pen{background:var(--tint);color:var(--or);flex:none}
+.endb{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+.stackb{display:grid;gap:10px}
+.empty.slim{padding:20px 10px}
+.emo{font-size:22px;line-height:1}
+.gpick.more{background:var(--cream);color:var(--ink);font-size:22px;--c:var(--or)}
+.egrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.egrid button{height:56px;border-radius:16px;background:var(--cream);font-size:26px;text-align:center}
+.card,.codebox,.btn.full,.softrow{flex-shrink:0}
+.seg.og.three:not(.b) button:first-child{color:var(--mute)}
+.seg.og.three.p0 button:first-child{color:var(--white)}
+.sheet .reslist{flex-shrink:0}
+.inp input:focus-visible{outline:none}
+.card.who h3{margin:0}
+
+/* ---------- menu filtro: cresce dal cerchio in basso a destra ---------- */
+#menu{transform:scale(0);transform-origin:calc(100% - 26px) calc(100% - 26px);visibility:hidden;clip-path:inset(calc(100% - 52px) 0 0 calc(100% - 52px) round 26px);
+  transition:clip-path .3s cubic-bezier(.5,0,.2,1) .05s,transform .24s cubic-bezier(.5,0,.75,0) .3s,visibility 0s .54s}
+#menu.in{transform:none;visibility:visible;clip-path:inset(-60px -60px -60px -60px round 70px);
+  transition:transform .34s var(--spring),clip-path .55s var(--ease) .18s,visibility 0s}
+#menu>*{transform:translateY(14px) scale(0);transform-origin:100% 50%;transition:transform .15s cubic-bezier(.5,0,.75,0)}
+#menu.in>*{transform:none;transition:transform .4s var(--spring) calc(.2s + var(--i)*28ms)}
+#menu.in>.voce:active{transform:scale(.96);transition:transform .12s}
+/* ---------- cuore: scatto con anello ---------- */
+.rbtn.fav{position:relative}
+.rbtn.fav::after{content:"";position:absolute;inset:0;border-radius:50%;border:0 solid var(--or1);pointer-events:none}
+.fav.pop::after{animation:burst .55s var(--ease)}
+@keyframes burst{from{transform:scale(.5);border-width:14px}to{transform:scale(1.55);border-width:0}}
+.fav.pop .ic{animation:pop .55s var(--spring)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-delay:0s!important}}
